@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skibidi Super X Account Manager</title>
+  <script>
+    /* ใช้ธีมที่จำไว้ก่อนวาดหน้าจอ (กันวาบสีมืดก่อนโหลดข้อมูล) */
+    (function () {
+      try {
+        var t = localStorage.getItem('acmr.theme'), r = 'dark';
+        if (t === 'Light') r = 'light';
+        else if (t === 'System' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) r = 'light';
+        document.documentElement.setAttribute('data-theme', r);
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/i18n-th.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/dialogs.js"></script>
+  <script src="js/launch.js"></script>
+  <script src="js/clients.js"></script>
+  <script src="js/login.js"></script>
+  <script src="js/rejoin.js"></script>
+  <script src="js/updater.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/diag.js"></script>
+  <script src="js/lock.js"></script>
+  <script src="js/sys.js"></script>
+  <script src="js/groupmap.js"></script>
+  <script src="js/roblox.js"></script>
+  <script src="js/jsonview.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/multitools.js"></script>
+  <script src="js/automation.js"></script>
+  <script src="js/dashdata.js"></script>
+  <script src="js/prefs.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/accounts.js"></script>
+  <script src="js/pages/groups.js"></script>
+  <script src="js/pages/multi.js"></script>
+  <script src="js/pages/tools.js"></script>
+  <script src="js/pages/logs.js"></script>
+  <script src="js/pages/profile.js"></script>
+  <script src="js/pages/security.js"></script>
+  <script src="js/pages/automation.js"></script>
+  <script src="js/pages/devtools.js"></script>
+  <script src="js/pages/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

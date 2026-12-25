@@ -1,0 +1,15 @@
+{
+  "name": "acmr",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Skibidi Super X Account Manager",
+  "author": "Gongzaza",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

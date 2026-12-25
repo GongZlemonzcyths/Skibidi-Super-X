@@ -1,0 +1,11 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+dist/
+*.log
+# กันไฟล์ข้อมูลส่วนตัวหลุดขึ้น repo สาธารณะ
+data.json
+data.json.*
+*.acmrbackup
+*.zip
+.env
