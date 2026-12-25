@@ -3,21 +3,16 @@
 repo: https://github.com/GongZlemonzcyths/Skibidi-Super-X — โปรแกรมตั้งค่าไว้ให้แล้ว
 ต้องเป็น repo **public** ระบบอัปเดตจึงจะอ่านได้ (โค้ดและเอกสารทุกไฟล์ที่ push จะมีคนอื่นเห็นได้)
 
-## ครั้งแรก (repo ยังว่าง)
-ลง Git ก่อน: https://git-scm.com/download/win
+## ครั้งแรกบนเครื่องของคุณ
+โค้ดอยู่บน repo แล้ว ลง Git (https://git-scm.com/download/win) แล้วดึงลงมา
 ```powershell
 git config --global user.name "Gongzaza"
 git config --global user.email "อีเมล noreply จาก GitHub → Settings → Emails"
 
-cd C:\ProjectCode1\ACMRv1
-git init
-git add .
-git commit -m "v0.3.0"
-git branch -M main
-git remote add origin https://github.com/GongZlemonzcyths/Skibidi-Super-X.git
-git push -u origin main
+cd C:\ProjectCode1
+git clone https://github.com/GongZlemonzcyths/Skibidi-Super-X.git ACMRv1
 ```
-ตอน push ครั้งแรกจะมีหน้าต่างให้ล็อกอิน GitHub
+ถ้ามีโฟลเดอร์ `ACMRv1` เดิมอยู่ ให้เปลี่ยนชื่อเป็น `ACMRv1-old` ก่อน
 
 ## ออก Release
 ```powershell
