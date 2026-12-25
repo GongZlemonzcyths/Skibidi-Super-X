@@ -7,6 +7,7 @@
 //!
 //! cookie ถูกถอดรหัสในโมดูลนี้เท่านั้น ไม่ส่งกลับไปที่หน้าจอ และไม่ปรากฏในข้อความ error ใดๆ
 
+use crate::session;
 use serde::Serialize;
 use std::io::Read;
 use std::time::Duration;
@@ -244,19 +245,25 @@ fn status_error(code: u16) -> LaunchError {
 }
 
 /// POST แบบมี CSRF: รอบแรกไม่มี token -> ได้ 403 + x-csrf-token -> ส่งซ้ำพร้อม token
-fn post_csrf(ag: &ureq::Agent, url: &str, cookie_header: &str, referer: &str, origin: &str, body: &str) -> Result<ureq::Response, LaunchError> {
+/// ใช้คุกกี้ตัวล่าสุดเสมอ และจำตัวใหม่ที่ Roblox ส่งกลับมา (ดู session.rs)
+fn post_csrf(ag: &ureq::Agent, url: &str, cookie: &str, referer: &str, origin: &str, body: &str) -> Result<ureq::Response, LaunchError> {
     let mut csrf = String::new();
     for attempt in 0..2 {
+        let sent = session::latest(cookie);
         let mut req = ag
             .post(url)
-            .set("Cookie", cookie_header)
+            .set("Cookie", &format!(".ROBLOSECURITY={sent}"))
             .set("Content-Type", "application/json")
             .set("Referer", referer)
             .set("Origin", origin);
         if !csrf.is_empty() {
             req = req.set("x-csrf-token", &csrf);
         }
-        match send(req, Some(body)) {
+        let res = send(req, Some(body));
+        if let Resp::Ok(r) | Resp::Status(_, r) = &res {
+            session::observe_response(&sent, r);
+        }
+        match res {
             Resp::Ok(r) => return Ok(r),
             Resp::Status(403, r) if attempt == 0 => {
                 csrf = r.header("x-csrf-token").unwrap_or("").to_string();
@@ -297,14 +304,13 @@ pub fn launch_with(
         return Err(LaunchError::new("no_cookie", "This account has no usable cookie. Add one in Edit"));
     }
     let mut t = parse_target(target).map_err(|m| LaunchError::new("bad_target", m))?;
-    let cookie_header = format!(".ROBLOSECURITY={cookie}");
     let ag = agent();
     let origin = ep.web.clone();
 
     // ลิงก์แชร์ -> เซิร์ฟเวอร์ส่วนตัว
     if let Target::Share { code } = &t {
         let body = format!("{{\"linkId\":\"{code}\",\"linkType\":\"Server\"}}");
-        let resp = post_csrf(&ag, &format!("{}/sharelinks/v1/resolve-link", ep.apis), &cookie_header, &format!("{}/", ep.web), &origin, &body)?;
+        let resp = post_csrf(&ag, &format!("{}/sharelinks/v1/resolve-link", ep.apis), cookie, &format!("{}/", ep.web), &origin, &body)?;
         let v: serde_json::Value = serde_json::from_str(&read_body(resp)).map_err(|_| LaunchError::new("bad_response", "Roblox returned something unexpected for this share link"))?;
         let d = &v["privateServerInviteData"];
         let ok_status = d["status"].as_str().map(|s| s.eq_ignore_ascii_case("valid")).unwrap_or(false);
@@ -322,7 +328,7 @@ pub fn launch_with(
     };
 
     // ticket (ตรวจ cookie ไปในตัว: 401 = cookie หมดอายุ)
-    let resp = post_csrf(&ag, &format!("{}/v1/authentication-ticket", ep.auth), &cookie_header, &format!("{}/games/{}", ep.web, pid), &origin, "{}")?;
+    let resp = post_csrf(&ag, &format!("{}/v1/authentication-ticket", ep.auth), cookie, &format!("{}/games/{}", ep.web, pid), &origin, "{}")?;
     let ticket = resp.header("rbx-authentication-ticket").unwrap_or("").to_string();
     if !ticket_ok(&ticket) {
         return Err(LaunchError::new("bad_response", "Roblox did not return a valid login ticket"));
@@ -333,8 +339,12 @@ pub fn launch_with(
         Target::Private { link_code, .. } => {
             // access code ได้จากหน้าเกมเมื่อเข้าด้วยลิงก์ส่วนตัวและล็อกอินอยู่
             let page = format!("{}/games/{}?privateServerLinkCode={}", ep.web, pid, link_code);
-            let access = match send(ag.get(&page).set("Cookie", &cookie_header), None) {
-                Resp::Ok(r) => find_access_code(&read_body(r)),
+            let sent = session::latest(cookie);
+            let access = match send(ag.get(&page).set("Cookie", &format!(".ROBLOSECURITY={sent}")), None) {
+                Resp::Ok(r) => {
+                    session::observe_response(&sent, &r);
+                    find_access_code(&read_body(r))
+                }
                 _ => None,
             };
             if access.is_none() {
@@ -354,6 +364,38 @@ pub fn launch(cookie: &str, target: &str) -> Result<LaunchOk, LaunchError> {
     use std::time::{SystemTime, UNIX_EPOCH};
     let now = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
     launch_with(&Endpoints::live(), cookie, target, gen_tracker(), now, &open_uri)
+}
+
+/* ------------------------------------------------------------------ ต่ออายุการเข้าสู่ระบบ */
+
+#[derive(Debug, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Refreshed {
+    /// Roblox ออกคุกกี้ตัวใหม่ให้ในรอบนี้
+    pub rotated: bool,
+}
+
+/// ขอให้ Roblox ออกคุกกี้ใหม่ก่อนตัวเก่าใช้ไม่ได้ ส่งคุกกี้ไปที่ auth.roblox.com
+/// (ถ้าได้ 401 จะถาม users.roblox.com ซ้ำก่อนบอกว่าหมดอายุ กันทำเครื่องหมายบัญชีผิด)
+pub fn refresh_with(ep: &Endpoints, users_api: &str, cookie: &str) -> Result<Refreshed, LaunchError> {
+    let cookie = cookie.trim();
+    if !cookie_ok(cookie) {
+        return Err(LaunchError::new("no_cookie", "This account has no usable cookie. Add one in Edit"));
+    }
+    let before = session::latest(cookie);
+    match post_csrf(&agent(), &format!("{}/v1/session/refresh", ep.auth), cookie, &format!("{}/", ep.web), &ep.web, "{}") {
+        Ok(_) => Ok(Refreshed { rotated: session::latest(cookie) != before }),
+        Err(e) if e.code == "cookie_invalid" => match crate::identity::fetch_identity(users_api, cookie) {
+            Ok(_) => Ok(Refreshed { rotated: false }),
+            Err(crate::identity::VerifyError::Invalid) => Err(e),
+            Err(other) => Err(other.into_api()),
+        },
+        Err(e) => Err(e),
+    }
+}
+
+pub fn refresh(cookie: &str) -> Result<Refreshed, LaunchError> {
+    refresh_with(&Endpoints::live(), crate::identity::USERS_API, cookie)
 }
 
 /* ------------------------------------------------------------------ ให้ Windows เปิดลิงก์ roblox-player: */
@@ -553,6 +595,74 @@ mod tests {
         }));
         let open = |_: &str| panic!("must not open");
         assert_eq!(launch_with(&ep(&base), COOKIE, "1818", 1, 1, &open).unwrap_err().code, "bad_response");
+    }
+
+    fn set_cookie(v: &str) -> (String, String) {
+        ("Set-Cookie".into(), format!(".ROBLOSECURITY={v}; domain=.roblox.com; path=/; HttpOnly; secure"))
+    }
+    // เทสต์ที่หมุนคุกกี้ใช้ค่าของตัวเอง เพราะตารางค่าใหม่เป็นของทั้งโปรแกรม
+    fn own_cookie(tag: &str) -> String {
+        format!("_|WARNING:-DO-NOT-SHARE-THIS.--x.|_{tag}{}", "Q".repeat(60))
+    }
+
+    #[test]
+    fn launch_keeps_the_new_cookie_roblox_sends_back() {
+        let (old, new) = (own_cookie("launchOld"), own_cookie("launchNew"));
+        let fresh = new.clone();
+        let inner = ticket_router();
+        let router: Router = Box::new(move |m, p, h| {
+            let (code, mut hdrs, body) = inner(m, p, h);
+            if code == 403 {
+                hdrs.push(set_cookie(&fresh));
+            }
+            (code, hdrs, body)
+        });
+        let (base, log) = serve(router);
+        let open = |_: &str| Ok(());
+        launch_with(&ep(&base), &old, "1818", 1, 1, &open).unwrap();
+        assert_eq!(session::latest(&old), new);
+        let l = log.lock().unwrap();
+        assert!(l[0].contains("launchOld"));
+        assert!(l[1].contains("launchNew"), "the retry must already use the new cookie");
+    }
+
+    #[test]
+    fn refresh_asks_roblox_for_a_new_cookie() {
+        let (old, new) = (own_cookie("refreshOld"), own_cookie("refreshNew"));
+        let fresh = new.clone();
+        let (base, log) = serve(Box::new(move |m, p, h| {
+            if m != "POST" || p != "/v1/session/refresh" {
+                return (404, vec![], "".into());
+            }
+            if !h.to_ascii_lowercase().contains("x-csrf-token") {
+                return (403, vec![("x-csrf-token".into(), "t".into())], "".into());
+            }
+            (200, vec![set_cookie(&fresh)], "{}".into())
+        }));
+        let r = refresh_with(&ep(&base), &base, &old).unwrap();
+        assert!(r.rotated);
+        assert_eq!(session::latest(&old), new);
+        assert_eq!(log.lock().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn refresh_only_says_expired_when_roblox_confirms_it() {
+        // ทั้งสองทางตอบ 401 -> หมดอายุจริง
+        let dead = own_cookie("refreshDead");
+        let (base, _) = serve(Box::new(|_, _, _| (401, vec![], "{}".into())));
+        let e = refresh_with(&ep(&base), &base, &dead).unwrap_err();
+        assert_eq!(e.code, "cookie_invalid");
+        assert!(!format!("{e:?}").contains("refreshDead"));
+        // refresh ตอบ 401 แต่ยังถามชื่อบัญชีได้ -> ไม่ใช่คุกกี้หมดอายุ
+        let alive = own_cookie("refreshAlive");
+        let (base, _) = serve(Box::new(|_, p, _| {
+            if p == "/v1/users/authenticated" {
+                (200, vec![], r#"{"id":1,"name":"a","displayName":"a"}"#.into())
+            } else {
+                (401, vec![], "{}".into())
+            }
+        }));
+        assert_eq!(refresh_with(&ep(&base), &base, &alive).unwrap(), Refreshed { rotated: false });
     }
 
     #[test]

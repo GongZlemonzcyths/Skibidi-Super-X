@@ -146,14 +146,9 @@
       ACM.clients.start(); // ดู Roblox client ที่เปิดอยู่ (เฉพาะในโปรแกรมจริง)
       ACM.backup.start();  // สำรองอัตโนมัติ (ถ้าเปิดไว้)
       ACM.updater.start(); // ตรวจอัปเดตอัตโนมัติ (ถ้าเปิดไว้)
-      // Multi-Instance ถูกเปิดไว้จากครั้งก่อน -> ขอ lock อีกครั้ง (ล้มเหลวก็ปิดสวิตช์ ไม่ให้ค่าโกหก)
-      if (ACM.S.store.settings.multiInstance) {
-        ACM.api.setMultiInstance(true).catch(function (e) {
-          ACM.S.store.settings.multiInstance = false;
-          ACM.save();
-          ACM.toast('Multi-Instance was switched off: ' + ACM.errText(e));
-        });
-      }
+      ACM.multi.boot();    // Multi-Instance ถูกเปิดไว้จากครั้งก่อน -> ขอ lock อีกครั้ง
+      ACM.keeper.start();  // ต่ออายุการเข้าสู่ระบบ (คุกกี้)
+      ACM.news.boot();     // บอกว่าเวอร์ชันนี้แก้อะไร (ครั้งแรกหลังอัปเดต)
     }).catch(function (err) {
       // โหลดข้อมูลไม่สำเร็จ: เปิดด้วยค่าเริ่มต้น แต่ "ไม่บันทึกทับ" ไฟล์เดิม
       ACM.init(null, {}, true);

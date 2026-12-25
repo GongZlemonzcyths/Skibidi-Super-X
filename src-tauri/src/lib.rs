@@ -11,6 +11,7 @@ mod multi_instance;
 mod rbxops;
 mod roblox;
 mod secrets;
+mod session;
 mod storage;
 mod system;
 mod updater;
@@ -92,6 +93,48 @@ async fn launch_roblox(cookie_blob: String, target: String) -> Result<launch::La
     .await
     .map_err(|e| launch::LaunchError::new("internal", e.to_string()))?;
     joined
+}
+
+/// ต่ออายุการเข้าสู่ระบบของบัญชีเดียว (ให้ Roblox ออกคุกกี้ใหม่)
+#[tauri::command]
+async fn refresh_cookie(cookie_blob: String) -> Result<launch::Refreshed, launch::LaunchError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let cookie = secrets::unprotect_text(&cookie_blob)
+            .map_err(|_| launch::LaunchError::new("decrypt_failed", "Could not decrypt the saved cookie on this PC. Add it again via Edit"))?;
+        launch::refresh(&cookie)
+    })
+    .await
+    .map_err(|e| launch::LaunchError::new("internal", e.to_string()))?
+}
+
+#[derive(serde::Serialize)]
+struct Rotated {
+    from: String,
+    to: String,
+}
+
+/// คุกกี้ที่ Roblox หมุนใหม่ระหว่างใช้งาน -> ส่งกลับเป็นข้อความเข้ารหัส DPAPI ให้หน้าจอบันทึกแทนของเดิม
+#[tauri::command]
+async fn cookie_sync(blobs: Vec<String>) -> Result<Vec<Rotated>, String> {
+    if session::is_empty() {
+        return Ok(Vec::new());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        blobs
+            .into_iter()
+            .filter_map(|from| {
+                let plain = secrets::unprotect_text(&from).ok()?;
+                let new = session::latest(plain.trim());
+                if new == plain.trim() {
+                    return None;
+                }
+                let to = secrets::protect_text(&new).ok()?;
+                Some(Rotated { from, to })
+            })
+            .collect()
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 /// เปิด/ปิดโหมด Multi-Instance (ทดลอง)
@@ -565,6 +608,8 @@ pub fn run() {
             export_file,
             launch_roblox,
             set_multi_instance,
+            refresh_cookie,
+            cookie_sync,
             list_clients,
             roblox_running,
             focus_client,

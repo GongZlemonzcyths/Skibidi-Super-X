@@ -21,8 +21,8 @@ git clone https://github.com/GongZlemonzcyths/Skibidi-Super-X.git ACMRv1
 
 หรือจากคอม:
 ```powershell
-git tag v0.3.0
-git push origin v0.3.0
+git tag v0.3.1
+git push origin v0.3.1
 ```
 ทุกครั้งที่ push ขึ้น `main` ตัว `build-check` จะ build และเทสบน Windows ให้เอง (ไม่เผยแพร่อะไร)
 

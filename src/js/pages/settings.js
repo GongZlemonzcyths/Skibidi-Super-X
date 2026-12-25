@@ -76,6 +76,7 @@
     var privacy = panel('shield', '#4ade80', 'Roblox data and privacy',
       U.row('Get data from Roblox', 'Master switch. Off means the app sends no request to Roblox for profiles, pictures or tools. Launching and login are not affected', U.sw('robloxData', 'Get data from Roblox')) +
       U.row('Requests per minute', 'The app slows itself down to stay under this. Lower is gentler on Roblox. If Roblox says "slow down", the app also waits on its own', U.stepper('robloxPerMinute', 5, 120, '', 'requests per minute', 5)) +
+      U.row('Keep saved logins fresh', 'Roblox replaces login cookies from time to time. While the app is open it renews each saved login every few hours, sending it only to Roblox. Accounts with Roblox data turned off are skipped', U.sw('keepLogin', 'Keep saved logins fresh')) +
       U.row('Use the saved login for some data', 'Off by default. Everything shown is public, so no login is needed. Turn on only if Roblox hides friend counts or groups without one. The login is only used for the account itself', U.sw('robloxUseLogin', 'Use the saved login for some data')) +
       U.row('Saved Roblox data', nProf + ' account' + (nProf === 1 ? '' : 's') + ' with saved details' + (nOff ? ' · ' + nOff + ' account' + (nOff === 1 ? '' : 's') + ' switched off' : '') + '. Each account also has its own switch on its Profile page', '<button type="button" class="btn sm danger" data-act="rbxClearAll">' + ic('trash', 14) + 'Clear saved data</button>') +
       U.row('Developer Tools', 'Request history, limits and a status check for Roblox services', '<button type="button" class="btn sm" data-act="nav" data-arg="devtools">' + ic('code', 15) + 'Open</button>'));
@@ -192,6 +193,7 @@
       U.row('Made by', 'Gongzaza', '') +
       U.row('Built with', 'Tauri 2 and Rust, with plain HTML, CSS and JavaScript', '') +
       (s.updateRepo ? U.row('Releases', 'github.com/' + s.updateRepo + '/releases', btn('copyRepo', 'Copy link', 'file')) : '') +
+      U.row('What’s new', 'What this version added and fixed', btn('openNews', 'Show', 'info')) +
       U.row('App information', 'Version and view settings, to send with a problem report. No account data', btn('copyAbout', 'Copy', 'file')) +
       U.row('Diagnostics', 'Checks that everything the app needs works on this PC', btn('openDiag', 'Run checks', 'activity')));
 

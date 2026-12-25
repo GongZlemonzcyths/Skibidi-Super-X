@@ -5,6 +5,40 @@
 (function () {
   var esc = ACM.esc, ic = ACM.ic, U = ACM.ui, D = ACM.data, A = ACM.actions;
 
+  /* ---- ตัวล็อกหลายจอ: '' ยังไม่ได้ขอ | 'held' ถืออยู่ | 'blocked' Roblox เปิดอยู่ก่อน ยึดไม่ได้ ---- */
+  var M = (ACM.multi = { state: '' });
+  function setState(r) {
+    var next = r && r.blocked ? 'blocked' : 'held';
+    if (next !== M.state) { M.state = next; ACM.render(); }
+    return next;
+  }
+  // เรียกก่อนเปิดเกมทุกครั้ง -> true = เปิดต่อได้ (ขอ lock ไม่สำเร็จเพราะเหตุอื่น ไม่ขวางการเปิดเกม)
+  M.ensure = function () {
+    if (!ACM.S.store.settings.multiInstance || !ACM.isTauri) return Promise.resolve(true);
+    return ACM.api.setMultiInstance(true).then(function (r) { return setState(r) === 'held'; }, function () { return true; });
+  };
+  // Roblox ปิดหมดแล้ว -> ยึด lock ได้แล้ว
+  M.onClients = function (n) { if (n === 0 && M.state === 'blocked') M.ensure(); };
+  // เปิดโปรแกรม: สวิตช์ค้างเปิดไว้จากครั้งก่อน
+  M.boot = function () {
+    if (!ACM.S.store.settings.multiInstance) return;
+    ACM.api.setMultiInstance(true).then(function (r) {
+      if (setState(r) === 'blocked') ACM.toast('Roblox is open already, so Multi-Instance is not active yet. Close all Roblox windows');
+    }, function (e) {
+      // ขอไม่ได้ก็ปิดสวิตช์ ไม่ให้ค่าโกหก
+      ACM.S.store.settings.multiInstance = false;
+      ACM.save();
+      ACM.toast('Multi-Instance was switched off: ' + ACM.errText(e));
+    });
+  };
+
+  function lockStatus(on) {
+    if (!on || !M.state) return '';
+    if (M.state === 'held') return '<div style="display:flex;align-items:center;gap:8px;font-size:12px"><span class="pill Running"><i></i>Active</span><span class="muted">The lock is held. Launch your accounts one after another.</span></div>';
+    return '<div class="form-err" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0"><span style="flex:1;min-width:220px">Not active yet: Roblox was already open, so the app could not take the lock.</span>' +
+      '<button type="button" class="btn sm" data-act="askMultiFix">Close all Roblox and turn it on</button></div>';
+  }
+
   function targetText(t) { return /^\d+$/.test(t) ? t : 'link'; }
 
   function favPanel(S, rmap) {
@@ -47,9 +81,9 @@
       var h = '<div class="stack">' +
         '<div class="panel pad stack" style="gap:10px">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px"><div><b style="font-size:14px">Allow several Roblox windows</b> <span class="pill Expired" style="height:20px;font-size:11px"><i></i>Experimental</span>' +
-        '<p class="muted" style="margin:4px 0 0;font-size:12px;line-height:1.5">Roblox normally opens only one client. When this is on, the app holds the lock Roblox checks so a second and third account can start. ' +
-        'Turn it on <b>before</b> launching, and close Roblox windows that were already open. If a second window still does not start, open Settings → Diagnostics and send the report.</p></div>' +
-        U.swAct(multiOn, 'Allow several Roblox windows', 'multiToggle') + '</div></div>' +
+        '<p class="muted" style="margin:4px 0 0;font-size:12px;line-height:1.5">Roblox normally opens only one client. When this is on, the app takes Roblox’s single-window lock first, so the next accounts get their own window. ' +
+        'Close every Roblox window <b>before</b> turning it on, including the Roblox icon next to the clock. Roblox changes this now and then and may block it.</p></div>' +
+        U.swAct(multiOn, 'Allow several Roblox windows', 'multiToggle') + '</div>' + lockStatus(multiOn) + '</div>' +
 
         '<div class="panel" style="display:flex;align-items:center;gap:10px;padding:12px 16px">' +
         '<b style="font-size:13px">Arrange</b>' + U.segSetting('arrange', ['Grid', 'Cascade', 'Custom'], 'Window layout') +
@@ -125,7 +159,9 @@
       S.store.settings.multiInstance = want;
       ACM.save();
       ACM.log('Launch', '', 'Multi-Instance ' + (want ? 'turned on (experimental)' : 'turned off'));
+      M.state = '';
       if (!want) return ACM.toast('Multi-Instance is off');
+      if (setState(r) === 'blocked') return ACM.toast('Roblox is open already, so Multi-Instance is not active yet. Close all Roblox windows');
       ACM.api.robloxRunning().then(function (n) { return n; }, function () { return 0; }).then(function (n) {
         if ((r && r.alreadyRunning) || n > 0) ACM.toast('On, but Roblox is open already (' + (n || 1) + ' window' + (n > 1 ? 's' : '') + '). Close all Roblox windows first, then launch again');
         else ACM.toast('Multi-Instance is on');
@@ -135,4 +171,34 @@
       ACM.toast('Could not change Multi-Instance: ' + ACM.errText(e));
     });
   };
+
+  /* ---- ปิด Roblox ทั้งหมดแล้วยึด lock (ถามก่อนเสมอ) ---- */
+  A.askMultiFix = function () {
+    ACM.dialogs.open('confirm', {
+      title: 'Close all Roblox windows?',
+      body: 'Every Roblox window on this PC is closed, including ones this app did not open. Progress that is not saved in the game is lost.',
+      label: 'Close all', danger: true, icon: 'close', act: 'doMultiFix', ids: ''
+    });
+  };
+  A.doMultiFix = function () {
+    var d = ACM.S.ui.dlg, s = ACM.S.store.settings;
+    if (!d || d.type !== 'confirm' || d.busy) return;
+    d.busy = true; d.error = ''; ACM.render();
+    ACM.api.listClients(!!s.prio, !!s.saver).then(function (snap) {
+      return (snap && snap.clients || []).reduce(function (p, c) {
+        return p.then(function () { return ACM.api.closeClient(c.pid, true).catch(function () { /* ตัวที่ปิดไม่ได้จะทำให้ยังยึด lock ไม่ได้ */ }); });
+      }, Promise.resolve());
+    }).then(function () {
+      // รอให้ Windows คืนชื่อ lock หลังโปรเซสปิด
+      return new Promise(function (res) { setTimeout(res, M.SETTLE_MS); });
+    }).then(M.ensure).then(function (ok) {
+      ACM.S.ui.dlg = null;
+      ACM.log('Launch', '', 'Closed all Roblox windows for Multi-Instance');
+      ACM.clients.refresh();
+      ACM.toast(ok ? 'Multi-Instance is on' : 'Roblox is still open. Close it from the icon next to the clock, or restart the PC');
+    }, function (e) {
+      ACM.dialogs.fail(d, ACM.errText(e));
+    });
+  };
+  M.SETTLE_MS = 800;
 })();

@@ -188,7 +188,8 @@ pub fn poll<R: Runtime>(app: &AppHandle<R>, users_api: &str) -> Result<LoginPoll
     }
     match fetch_identity(users_api, &cookie) {
         Ok(id) => {
-            let blob = secrets::protect_text(&cookie).map_err(|_| LaunchError::new("encrypt_failed", "Could not encrypt the cookie with Windows DPAPI"))?;
+            // ถ้า Roblox หมุนคุกกี้ระหว่างตรวจ ให้บันทึกตัวล่าสุด
+            let blob = secrets::protect_text(&crate::session::latest(&cookie)).map_err(|_| LaunchError::new("encrypt_failed", "Could not encrypt the cookie with Windows DPAPI"))?;
             end_session(app);
             Ok(LoginPoll { state: "done", user_id: Some(id.user_id), name: Some(id.name), display_name: Some(id.display_name), blob: Some(blob) })
         }

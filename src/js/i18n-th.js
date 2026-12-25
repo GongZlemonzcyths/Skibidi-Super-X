@@ -122,8 +122,6 @@
   /* ---------- Multi-Instance / Rejoin ---------- */
   add({
     'Roblox clients': 'หน้าต่าง Roblox', 'Client': 'ตัวเปิด', 'Roblox client': 'หน้าต่าง Roblox', 'Allow several Roblox windows': 'อนุญาตหลายหน้าต่าง Roblox', 'Resource saver': 'ประหยัดทรัพยากร', 'Resource saver mode': 'โหมดประหยัดทรัพยากร',
-    'Roblox normally opens only one client. When this is on, the app holds the lock Roblox checks so a second and third account can start. Turn it on': 'ปกติ Roblox เปิดได้เพียงหน้าต่างเดียว เมื่อเปิดสวิตช์นี้ โปรแกรมจะถือตัวล็อกที่ Roblox ตรวจสอบ เพื่อให้บัญชีที่สองและสามเปิดได้ เปิดสวิตช์',
-    'launching, and close Roblox windows that were already open. If a second window still does not start, open Settings → Diagnostics and send the report.': 'ก่อนเปิดเกม และปิดหน้าต่าง Roblox ที่เปิดอยู่แล้ว ถ้าหน้าต่างที่สองยังไม่เปิด ไปที่ ตั้งค่า → Diagnostics แล้วส่งรายงานมา',
     'CPU and RAM per client': 'CPU และ RAM ต่อหน้าต่าง', 'Rejoin': 'เข้าซ้ำ', 'Start Rejoin': 'เริ่มเข้าซ้ำ', 'Stop Rejoin': 'หยุดเข้าซ้ำ', 'Auto rejoin': 'เข้าซ้ำอัตโนมัติ', 'Auto rejoin when a client drops': 'เข้าซ้ำอัตโนมัติเมื่อหน้าต่างหลุด',
     'Webhook notification': 'แจ้งเตือนผ่าน Webhook', 'Send Discord webhook on drop': 'ส่งข้อความ Discord เมื่อหลุด', 'Webhook is not set. Add it in Settings to get messages': 'ยังไม่ได้ตั้ง Webhook ไปเพิ่มในตั้งค่าเพื่อรับข้อความ',
     'Unknown client': 'ไม่ทราบบัญชี', 'Which account?': 'บัญชีไหน?', 'Close all': 'ปิดทั้งหมด', 'Close client': 'ปิดหน้าต่าง', 'Close this Roblox client?': 'ปิดหน้าต่าง Roblox นี้?', 'Restart to update': 'รีสตาร์ทเพื่ออัปเดต',
@@ -936,6 +934,26 @@
   rule(/^Settings saved to (.+)$/, function (p) { return 'บันทึกการตั้งค่าไว้ที่ ' + p; });
   rule(/^Settings imported \((\d+)\)$/, function (n) { return 'นำเข้าการตั้งค่า (' + n + ' รายการ)'; });
   rule(/^Settings reset to default \((\d+)\)$/, function (n) { return 'คืนค่าเริ่มต้น (' + n + ' รายการ)'; });
+
+  /* ===== 0.3.1: หลายจอ / ต่ออายุการเข้าสู่ระบบ / มีอะไรใหม่ ===== */
+  add({
+    'Roblox normally opens only one client. When this is on, the app takes Roblox’s single-window lock first, so the next accounts get their own window. Close every Roblox window': 'ปกติ Roblox เปิดได้หน้าต่างเดียว เมื่อเปิดสวิตช์นี้ โปรแกรมจะยึดตัวล็อกหน้าต่างเดียวของ Roblox ไว้ก่อน บัญชีถัดไปจึงเปิดหน้าต่างของตัวเองได้ ให้ปิด Roblox ทุกหน้าต่าง',
+    'turning it on, including the Roblox icon next to the clock. Roblox changes this now and then and may block it.': 'เปิดสวิตช์ รวมถึงไอคอน Roblox ข้างนาฬิกาด้วย Roblox เปลี่ยนวิธีตรวจเป็นระยะและอาจบล็อกได้',
+    'The lock is held. Launch your accounts one after another.': 'ยึดตัวล็อกได้แล้ว เปิดเกมทีละบัญชีได้เลย',
+    'Not active yet: Roblox was already open, so the app could not take the lock.': 'ยังไม่ทำงาน: Roblox เปิดอยู่ก่อนแล้ว โปรแกรมจึงยึดตัวล็อกไม่ได้',
+    'Close all Roblox and turn it on': 'ปิด Roblox ทั้งหมดแล้วเปิดใช้', 'Close all Roblox windows?': 'ปิดหน้าต่าง Roblox ทั้งหมด?',
+    'Every Roblox window on this PC is closed, including ones this app did not open. Progress that is not saved in the game is lost.': 'หน้าต่าง Roblox ทุกบานในเครื่องนี้จะถูกปิด รวมถึงที่โปรแกรมไม่ได้เปิด ความคืบหน้าในเกมที่ยังไม่บันทึกจะหาย',
+    'Roblox is open already, so Multi-Instance is not active yet. Close all Roblox windows': 'Roblox เปิดอยู่ก่อนแล้ว โหมดหลายหน้าต่างจึงยังไม่ทำงาน ให้ปิด Roblox ทุกหน้าต่าง',
+    'Roblox is still open. Close it from the icon next to the clock, or restart the PC': 'Roblox ยังเปิดอยู่ ปิดจากไอคอนข้างนาฬิกา หรือรีสตาร์ทเครื่อง',
+    'Roblox is already open without the Multi-Instance lock. Close all Roblox windows, or turn Multi-Instance off': 'Roblox เปิดอยู่โดยที่ยังไม่ได้ยึดตัวล็อกหลายหน้าต่าง ให้ปิด Roblox ทุกหน้าต่าง หรือปิดโหมดหลายหน้าต่าง',
+    'Stopped: close Roblox first': 'หยุด: ปิด Roblox ก่อน', 'Closed all Roblox windows for Multi-Instance': 'ปิดหน้าต่าง Roblox ทั้งหมดเพื่อใช้โหมดหลายหน้าต่าง',
+    'Keep saved logins fresh': 'ต่ออายุการเข้าสู่ระบบอัตโนมัติ',
+    'Roblox replaces login cookies from time to time. While the app is open it renews each saved login every few hours, sending it only to Roblox. Accounts with Roblox data turned off are skipped': 'Roblox เปลี่ยนคุกกี้เป็นระยะ ระหว่างเปิดโปรแกรมจะต่ออายุให้ทุกบัญชีทุกๆ ไม่กี่ชั่วโมง โดยส่งให้ Roblox เท่านั้น บัญชีที่ปิดการดึงข้อมูลจาก Roblox จะถูกข้าม',
+    'The saved sign-in has expired. Log in again to get a new one': 'การเข้าสู่ระบบที่บันทึกไว้หมดอายุ ล็อกอินใหม่เพื่อรับอันใหม่',
+    'What’s new': 'มีอะไรใหม่', 'What this version added and fixed': 'เวอร์ชันนี้เพิ่มและแก้อะไรบ้าง', 'Got it': 'รับทราบ'
+  });
+  rule(/^(.+) needs to log in again \(Edit, then Log in with Roblox\)$/, function (n) { return n + ' ต้องล็อกอินใหม่ (กดแก้ไข แล้วเลือก “ล็อกอินด้วย Roblox”)'; });
+  rule(/^([\d,]+) accounts need to log in again$/, function (n) { return n + ' บัญชีต้องล็อกอินใหม่'; });
 
   /* กฎกว้างๆ ต้องอยู่ท้ายสุด เพื่อให้กฎเฉพาะทางข้างบนจับก่อน */
   uiRule(/^Edit (.+)$/, function (x) { return 'แก้ไข ' + x; });

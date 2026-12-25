@@ -1,7 +1,7 @@
 /* แกนกลางของโปรแกรม: namespace, ค่าเริ่มต้น, เชื่อม Rust (Tauri), บันทึกข้อมูล, toast, บันทึก log */
 (function () {
   var ACM = (window.ACM = {
-    VERSION: '0.3.0',
+    VERSION: '0.3.1',
     pages: {},     // หน้าต่างๆ (js/pages/*.js)
     actions: {},   // data-act  (คลิก)
     changes: {},   // data-change (checkbox/select)
@@ -21,7 +21,7 @@
         autoUpdate: true, channel: 'Stable', updateRepo: 'GongZlemonzcyths/Skibidi-Super-X',
         saver: false, fps: false, prio: true,
         dev: false, arrange: 'Grid', arrangeW: 800, arrangeH: 450,
-        multiInstance: false, launchDelay: 5, migrated: 0,
+        multiInstance: false, keepLogin: true, launchDelay: 5, migrated: 0,
         robloxData: true, robloxPerMinute: 30, robloxUseLogin: false,
         secPwDays: 90, secBackupDays: 7, secMaskSecs: 10, secMaskBlur: true, secMaskNames: false, secNotify: true, secWebhook: false, secNotifiedAt: 0,
         slots: [],
@@ -29,7 +29,7 @@
         accent: 'red', density: 'Comfortable', fontSize: 'Default', sideStyle: 'Full', navOrder: [], navHidden: [],
         shortcuts: true, keys: {}, logKeep: 1000
       },
-      ui: { lastPage: 'dashboard', sort: 'added-desc', clientMap: {} }
+      ui: { lastPage: 'dashboard', sort: 'added-desc', clientMap: {}, seenVersion: '' }
     };
   };
 
@@ -66,6 +66,13 @@
     return Promise.reject({ code: 'preview', message: 'This works in the desktop app only' });
   }
 
+  // คำขอที่แนบคุกกี้จบแล้ว (สำเร็จหรือไม่ก็ตาม) -> เก็บคุกกี้ตัวใหม่ที่ Roblox อาจส่งมา
+  function used(p) {
+    var keep = function () { if (ACM.keeper) ACM.keeper.sync(); };
+    p.then(keep, keep);
+    return p;
+  }
+
   ACM.api = {
     appInfo: function () {
       if (invoke) return invoke('app_info');
@@ -96,10 +103,10 @@
     // เปิดเกมด้วย cookie ที่เข้ารหัสไว้ (ถอดรหัสในฝั่ง Rust เท่านั้น cookie ไม่ผ่านหน้าจอ) -> {placeId, private, warning}
     // error = {code, message}
     launch: function (cookieBlob, target) {
-      if (invoke) return invoke('launch_roblox', { cookieBlob: cookieBlob, target: target });
+      if (invoke) return used(invoke('launch_roblox', { cookieBlob: cookieBlob, target: target }));
       return Promise.reject({ code: 'preview', message: 'Launching works in the desktop app only' });
     },
-    // โหมด Multi-Instance (ทดลอง) -> {enabled, alreadyRunning}
+    // โหมด Multi-Instance (ทดลอง) -> {enabled, alreadyRunning, blocked}
     setMultiInstance: function (enabled) {
       if (invoke) return invoke('set_multi_instance', { enabled: !!enabled });
       return Promise.reject(new Error('Multi-Instance works in the desktop app only'));
@@ -124,7 +131,10 @@
     loginPoll: function () { return call('login_poll'); },
     loginCancel: function () { return invoke ? invoke('login_cancel') : Promise.resolve(); },
     // ตรวจ cookie ที่บันทึกไว้ -> {userId, name, displayName}   error = {code, message}
-    verifyCookie: function (cookieBlob) { return call('verify_cookie', { cookieBlob: cookieBlob }); },
+    verifyCookie: function (cookieBlob) { return used(call('verify_cookie', { cookieBlob: cookieBlob })); },
+    // ต่ออายุการเข้าสู่ระบบ / รับคุกกี้ตัวใหม่ที่ Roblox หมุนมา (keeper.js)
+    refreshCookie: function (cookieBlob) { return used(call('refresh_cookie', { cookieBlob: cookieBlob })); },
+    cookieSync: function (blobs) { return call('cookie_sync', { blobs: blobs }); },
 
     /* ---- Discord webhook (url ส่งไปให้ Rust ตรวจรูปแบบอีกชั้น) ---- */
     sendWebhook: function (url, title, text, color) { return call('send_webhook', { url: url, title: title, text: text, color: color }); },
@@ -157,7 +167,10 @@
 
     /* ---- ข้อมูลสาธารณะจาก Roblox (วันที่ 9) — ผ่านชั้นกันยิงถี่/แคชในฝั่ง Rust เสมอ ----
        cookie ส่งเป็น blob ที่เข้ารหัสไว้ ถอดรหัสในฝั่ง Rust เท่านั้น  error = {code, message, waitSecs?, status?} */
-    rbxCall: function (op, params, cookieBlob) { return call('rbx_call', { op: op, params: params || {}, cookieBlob: cookieBlob || null }); },
+    rbxCall: function (op, params, cookieBlob) {
+      var p = call('rbx_call', { op: op, params: params || {}, cookieBlob: cookieBlob || null });
+      return cookieBlob ? used(p) : p;
+    },
     rbxConfig: function (enabled, perMinute) { return invoke ? invoke('rbx_config', { enabled: !!enabled, perMinute: perMinute }) : Promise.resolve(); },
     rbxStatus: function () { return call('rbx_status'); },
     rbxHistory: function () { return call('rbx_history'); },

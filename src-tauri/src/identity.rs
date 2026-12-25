@@ -3,6 +3,7 @@
 //! cookie ไม่ปรากฏในข้อความ error ใดๆ
 
 use crate::launch::{agent, cookie_ok, read_body, send, LaunchError, Resp};
+use crate::session;
 use serde::Serialize;
 
 pub const USERS_API: &str = "https://users.roblox.com";
@@ -53,11 +54,16 @@ pub fn fetch_identity(base: &str, cookie: &str) -> Result<Identity, VerifyError>
     if !cookie_ok(cookie) {
         return Err(VerifyError::Invalid);
     }
+    let sent = session::latest(cookie);
     let req = agent()
         .get(&format!("{base}/v1/users/authenticated"))
-        .set("Cookie", &format!(".ROBLOSECURITY={cookie}"))
+        .set("Cookie", &format!(".ROBLOSECURITY={sent}"))
         .set("Accept", "application/json");
-    match send(req, None) {
+    let res = send(req, None);
+    if let Resp::Ok(r) | Resp::Status(_, r) = &res {
+        session::observe_response(&sent, r);
+    }
+    match res {
         Resp::Ok(r) => parse_identity(&read_body(r)),
         Resp::Status(401, _) => Err(VerifyError::Invalid),
         Resp::Status(429, _) => Err(VerifyError::RateLimited),

@@ -834,3 +834,12 @@ kbd.wait { border-color: var(--accent-2); }
   .tbl-acc th:nth-child(5), .tbl-acc td:nth-child(5) { display: none; }   /* ซ่อนคอลัมน์แมพเมื่อที่แคบ */
 }
 .au-card .seg { flex-wrap: wrap; max-width: 100%; }
+
+/* หน้าต่าง "มีอะไรใหม่" */
+.news-ver { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 8px; font-size: 14px; }
+.news-ver + .news-list { margin-bottom: 14px; }
+.news-ver span { font-size: 12px; }
+.news-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.news-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.55; }
+.news-list .pill { flex: none; min-width: 62px; justify-content: center; margin-top: -2px; }
+.news-list .pill i { display: none; }

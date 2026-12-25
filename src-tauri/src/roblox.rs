@@ -119,7 +119,8 @@ impl Transport for UreqTransport {
             .build();
         let mut rq = if r.method == "POST" { ag.post(&r.url) } else { ag.get(&r.url) };
         rq = rq.set("Accept", if r.image { "image/png,image/jpeg" } else { "application/json" });
-        if let Some(c) = &r.cookie {
+        let sent = r.cookie.as_deref().map(crate::session::latest);
+        if let Some(c) = &sent {
             rq = rq.set("Cookie", &format!(".ROBLOSECURITY={c}"));
         }
         if let Some(t) = &r.csrf {
@@ -135,6 +136,9 @@ impl Transport for UreqTransport {
             Err(e) => return Err(net_msg(&e.to_string())),
         };
         let status = resp.status();
+        if let Some(c) = &sent {
+            crate::session::observe_response(c, &resp);
+        }
         let headers: Vec<(String, String)> = KEEP_HEADERS
             .iter()
             .filter_map(|n| resp.header(n).map(|v| (n.to_string(), v.chars().take(200).collect())))

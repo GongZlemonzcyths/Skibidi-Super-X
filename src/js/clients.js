@@ -157,7 +157,10 @@
     if (busy) return;
     busy = true;
     var s = ACM.S.store.settings;
-    ACM.api.listClients(!!s.prio, !!s.saver).then(C.apply, fail).then(null, function (e) { ACM.reportError('js', 'clients.apply: ' + ACM.errText(e)); }).then(function () {
+    ACM.api.listClients(!!s.prio, !!s.saver).then(function (snap) {
+      if (ACM.multi) ACM.multi.onClients(snap && snap.clients ? snap.clients.length : -1);
+      return C.apply(snap);
+    }, fail).then(null, function (e) { ACM.reportError('js', 'clients.apply: ' + ACM.errText(e)); }).then(function () {
       busy = false;
       timer = setTimeout(tick, C.interval());
     });

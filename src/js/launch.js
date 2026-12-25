@@ -97,7 +97,7 @@
     one(item).then(function (res) {
       if (ACM.S.ui.run !== run || run.done) return;
       if (res === 'stopall') {
-        waiting(run).forEach(function (i) { i.state = 'skip'; i.msg = 'Stopped: Roblox is limiting requests'; });
+        waiting(run).forEach(function (i) { i.state = 'skip'; i.msg = item.stopMsg || 'Stopped: Roblox is limiting requests'; });
         return finish();
       }
       if (run.stop || !waiting(run).length) return finish();
@@ -115,7 +115,11 @@
     D.runtime[a.id] = { state: 'launching', until: Date.now() + L.LAUNCHING_MS, since: Date.now() };
     setTimeout(function () { ACM.render(); }, L.LAUNCHING_MS + 100);
     ACM.render();
-    return ACM.api.launch(a.secret.cookie, item.target).then(function (r) {
+    // Multi-Instance: ต้องถือ lock ก่อน ไม่งั้น Roblox จะปิดหน้าต่างเดิมแทนการเปิดใหม่
+    return (ACM.multi ? ACM.multi.ensure() : Promise.resolve(true)).then(function (ready) {
+      if (!ready) return Promise.reject({ code: 'multi_blocked', message: 'Roblox is already open without the Multi-Instance lock. Close all Roblox windows, or turn Multi-Instance off' });
+      return ACM.api.launch(a.secret.cookie, item.target);
+    }).then(function (r) {
       a.lastLaunch = Date.now();
       a.expired = false;
       item.state = 'ok';
@@ -132,6 +136,7 @@
       if (code === 'cookie_invalid') a.expired = true;
       if (code !== 'preview') ACM.log('Error', a.name, 'Launch failed: ' + msg);
       ACM.save();
+      if (code === 'multi_blocked') { item.stopMsg = 'Stopped: close Roblox first'; return 'stopall'; }
       return code === 'rate_limited' ? 'stopall' : 'fail';
     });
   }
