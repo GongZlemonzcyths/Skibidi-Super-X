@@ -1,10 +1,12 @@
-# สร้างตัวติดตั้ง Windows (NSIS) แล้วเผยแพร่เป็น GitHub Release เมื่อ push tag เช่น v0.3.1
+# สร้างตัวติดตั้ง Windows (NSIS) แล้วเผยแพร่เป็น GitHub Release
+# เริ่มได้ 2 ทาง: กด Actions → release → Run workflow (ใช้เลขเวอร์ชันจาก tauri.conf.json) หรือ push tag เช่น v0.3.1
 # วิธีใช้: แก้เลขเวอร์ชันใน package.json + src-tauri/Cargo.toml + src-tauri/tauri.conf.json ให้ตรงกัน
 #         git tag v0.3.1 && git push origin v0.3.1   (tag ที่มี - เช่น v0.4.0-beta.1 จะเป็น pre-release สำหรับช่อง Beta)
 name: release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -22,8 +24,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: 'Skibidi Super X Account Manager ${{ github.ref_name }}'
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseName: "Skibidi Super X Account Manager ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}"
           releaseBody: 'ดูรายการเปลี่ยนแปลงใน docs/CHANGELOG.md'
           releaseDraft: false
           prerelease: ${{ contains(github.ref_name, '-') }}

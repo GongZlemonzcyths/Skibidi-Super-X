@@ -15,12 +15,16 @@ git clone https://github.com/GongZlemonzcyths/Skibidi-Super-X.git ACMRv1
 ถ้ามีโฟลเดอร์ `ACMRv1` เดิมอยู่ ให้เปลี่ยนชื่อเป็น `ACMRv1-old` ก่อน
 
 ## ออก Release
+ที่หน้า repo บน GitHub (ทำจากมือถือได้): แท็บ **Actions** → **release** (ด้านซ้าย) → **Run workflow** → เลือก `main` → กดปุ่มเขียว
+รอราว 10–15 นาที จะได้ Release พร้อมตัวติดตั้ง `*-setup.exe` เลขเวอร์ชันอ่านจาก `src-tauri/tauri.conf.json`
+ถ้าขึ้นกากบาทแดง ให้เปิดดูแล้วก๊อปข้อความ error มา
+
+หรือจากคอม:
 ```powershell
 git tag v0.3.0
 git push origin v0.3.0
 ```
-GitHub Actions (`.github/workflows/release.yml`) จะสร้างตัวติดตั้ง `*-setup.exe` แล้วเผยแพร่เป็น Release ให้เอง
-ดูความคืบหน้าที่แท็บ **Actions** ของ repo ถ้าขึ้นกากบาทแดง ให้เปิดดูแล้วก๊อปข้อความ error มา
+ทุกครั้งที่ push ขึ้น `main` ตัว `build-check` จะ build และเทสบน Windows ให้เอง (ไม่เผยแพร่อะไร)
 
 ## เวอร์ชันถัดไป
 1. แก้เลขเวอร์ชันให้ตรงกัน 3 ที่: `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` เช่นเป็น `0.3.1`
