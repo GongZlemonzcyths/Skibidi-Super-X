@@ -483,7 +483,7 @@
         if (c.dup.length) ACM.log('Account', '', 'Skipped ' + c.dup.length + ' duplicate' + (c.dup.length > 1 ? 's' : '') + ': ' + c.dup.slice(0, 5).map(function (d) { return d.name; }).join(', ') + (c.dup.length > 5 ? '…' : ''));
       }
       ACM.save();
-      return { added: made.length, dup: c.dup, invalid: c.invalid, ignoredTargets: ignored, badCookies: badCookies };
+      return { added: made.length, ids: made.map(function (a) { return a.id; }), dup: c.dup, invalid: c.invalid, ignoredTargets: ignored, badCookies: badCookies };
     });
   };
 

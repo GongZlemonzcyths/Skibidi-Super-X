@@ -1,6 +1,7 @@
 //! หน้าต่าง "Login with Roblox" ในโปรแกรม (วันที่ 4)
 //!
-//! ผู้ใช้พิมพ์ชื่อผู้ใช้/รหัสผ่าน/รหัส 2 ขั้นตอนเองในหน้า Roblox จริง — โปรแกรม "ไม่เห็นรหัสผ่านเลย"
+//! ใช้ได้ 2 แบบ: ผู้ใช้พิมพ์เองในหน้า Roblox จริง หรือให้โปรแกรมกรอกชื่อ/รหัสผ่านที่บันทึกไว้ให้ (autofill.js)
+//! รหัสผ่านถอดรหัสในฝั่ง Rust และใส่ลงเฉพาะหน้าล็อกอินของ www.roblox.com · captcha และรหัส 2 ขั้นตอนผู้ใช้ทำเอง
 //! หลังล็อกอินสำเร็จ อ่านเฉพาะ cookie `.ROBLOSECURITY` ของหน้าต่างนั้น → ถาม Roblox ว่าเป็นบัญชีไหน →
 //! เข้ารหัสด้วย DPAPI ในฝั่ง Rust → ส่งกลับให้หน้าจอเฉพาะ "ข้อความที่เข้ารหัสแล้ว" + ชื่อผู้ใช้ แล้วปิดหน้าต่างและลบข้อมูลของหน้าต่างนั้นทิ้ง
 //!
@@ -29,7 +30,14 @@ const SESSIONS_DIR: &str = "login-sessions";
 /// ถามชื่อบัญชีจาก Roblox ไม่ถี่กว่านี้ (กันยิงรัวถ้า cookie ยังไม่ผ่าน)
 const CHECK_EVERY: Duration = Duration::from_secs(2);
 
+const FILL_JS: &str = include_str!("autofill.js");
+
 /* ------------------------------------------------------------------ ส่วนที่ไม่ขึ้นกับ Tauri (มีเทสต์) */
+
+/// สคริปต์กรอกฟอร์มของบัญชีหนึ่ง: ค่าถูกใส่เป็น JSON จึงไม่หลุดออกมาเป็นโค้ดไม่ว่ารหัสผ่านมีอักขระอะไร
+pub fn fill_script(username: &str, password: &str) -> String {
+    format!("{}({});", FILL_JS.trim_end(), serde_json::json!({ "u": username, "p": password }))
+}
 
 /// หน้าต่างล็อกอินไปได้เฉพาะ https://*.roblox.com (พอร์ตปกติ ไม่มี user:pass ใน URL)
 pub fn allowed_navigation(url: &Url) -> bool {
@@ -126,7 +134,8 @@ fn end_session<R: Runtime>(app: &AppHandle<R>) {
 }
 
 /// เปิดหน้าต่างล็อกอิน (ปิดอันเก่าก่อนถ้ามี) — ต้องเรียกจาก async command (บน Windows ห้ามเรียกใน sync command)
-pub fn start<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
+/// account = (ชื่อผู้ใช้, รหัสผ่าน) ถ้าต้องการให้กรอกให้
+pub fn start<R: Runtime>(app: &AppHandle<R>, account: Option<(&str, &str)>) -> Result<(), String> {
     end_session(app);
     let root = app.path().app_local_data_dir().map_err(|e| format!("Could not find the app data folder: {e}"))?.join(SESSIONS_DIR);
     let n = COUNTER.fetch_add(1, Ordering::Relaxed) + 1;
@@ -136,16 +145,22 @@ pub fn start<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
     let label = format!("login-{n}");
     let url: Url = LOGIN_URL.parse().map_err(|_| "internal error: bad login address".to_string())?;
 
-    let built = WebviewWindowBuilder::new(app, label.clone(), WebviewUrl::External(url))
-        .title("Log in to Roblox")
+    let title = match account {
+        Some((user, _)) => format!("Log in to Roblox - {user}"),
+        None => "Log in to Roblox".to_string(),
+    };
+    let mut builder = WebviewWindowBuilder::new(app, label.clone(), WebviewUrl::External(url))
+        .title(title)
         .inner_size(520.0, 780.0)
         .center()
         .incognito(true)
         .data_directory(dir.clone())
         .on_navigation(|u| allowed_navigation(u))
-        .on_new_window(|_url, _features| NewWindowResponse::Deny)
-        .build();
-    match built {
+        .on_new_window(|_url, _features| NewWindowResponse::Deny);
+    if let Some((user, password)) = account {
+        builder = builder.initialization_script(fill_script(user, password).as_str());
+    }
+    match builder.build() {
         Ok(win) => {
             let _ = win.set_focus();
             if let Ok(mut g) = SESSION.lock() {
@@ -254,6 +269,18 @@ mod tests {
         // อักขระที่ใช้ใน header ไม่ได้
         let evil = format!("{OK};x=1");
         assert_eq!(find_session_cookie([(COOKIE_NAME, evil.as_str())]), None);
+    }
+
+    #[test]
+    fn fill_script_keeps_the_password_inside_a_string() {
+        let pw = "a\"b\\c');alert(1);//\n</script>:ท";
+        let s = fill_script("Some_User", pw);
+        let start = s.rfind("({").unwrap() + 1;
+        let json: serde_json::Value = serde_json::from_str(&s[start..s.len() - 2]).unwrap();
+        assert_eq!(json["u"], "Some_User");
+        assert_eq!(json["p"], pw);
+        // กรอกเฉพาะหน้า Roblox จริง
+        assert!(s.contains("location.hostname !== 'www.roblox.com'"));
     }
 
     #[test]

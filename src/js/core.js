@@ -1,7 +1,7 @@
 /* แกนกลางของโปรแกรม: namespace, ค่าเริ่มต้น, เชื่อม Rust (Tauri), บันทึกข้อมูล, toast, บันทึก log */
 (function () {
   var ACM = (window.ACM = {
-    VERSION: '0.3.1',
+    VERSION: '0.3.2',
     pages: {},     // หน้าต่างๆ (js/pages/*.js)
     actions: {},   // data-act  (คลิก)
     changes: {},   // data-change (checkbox/select)
@@ -125,8 +125,9 @@
     // -> {arranged, skipped}
     arrangeClients: function (pids, layout, w, h) { return call('arrange_clients', { pids: pids, layout: layout, customW: w, customH: h }); },
 
-    /* ---- ล็อกอินด้วยหน้าเว็บ Roblox: โปรแกรมไม่เห็นรหัสผ่าน ได้กลับมาเฉพาะ cookie ที่เข้ารหัสแล้ว ---- */
-    loginStart: function () { return call('login_start'); },
+    /* ---- ล็อกอินด้วยหน้าเว็บ Roblox: ได้กลับมาเฉพาะ cookie ที่เข้ารหัสแล้ว ---- */
+    // ส่งชื่อ + รหัสผ่าน (ที่เข้ารหัสอยู่) ไปให้ Rust กรอกในหน้าล็อกอิน -> true ถ้ากรอกให้
+    loginStart: function (username, passwordBlob) { return call('login_start', { username: username || null, passwordBlob: passwordBlob || null }); },
     // -> {state: 'waiting'|'closed'|'done', userId, name, displayName, blob}   error = {code, message}
     loginPoll: function () { return call('login_poll'); },
     loginCancel: function () { return invoke ? invoke('login_cancel') : Promise.resolve(); },

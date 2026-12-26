@@ -7,6 +7,12 @@
 
   // ข้อความเป็นคู่ [อังกฤษ, ไทย] · kind: fix = แก้บัค, add = เพิ่มใหม่, note = สิ่งที่ต้องทำ
   N.LOG = [
+    { v: '0.3.2', date: '26/12/2569', items: [
+      ['add', 'Name and password are enough: after Add, a Roblox window opens for each account with both filled in. You only do the captcha or 2-step code if Roblox asks.',
+        'ใช้แค่ชื่อกับรหัสผ่าน: กด Add แล้วหน้าต่าง Roblox จะเปิดทีละบัญชีและกรอกให้ คุณทำแค่ captcha หรือรหัส 2 ขั้นตอนถ้า Roblox ถาม'],
+      ['add', 'Launch signs in by itself when an account has a password but no sign-in yet, or the sign-in has expired.',
+        'กด Launch แล้วล็อกอินให้เอง ถ้าบัญชีมีรหัสผ่านแต่ยังไม่เคยเข้าสู่ระบบ หรือการเข้าสู่ระบบหมดอายุ']
+    ] },
     { v: '0.3.1', date: '25/12/2569', items: [
       ['fix', 'Several Roblox windows: the app now takes Roblox’s single-window lock the correct way. Close every Roblox window, turn Multi-Instance on, then launch. Roblox may still block this.',
         'เปิดหลายจอ: เปลี่ยนวิธีล็อกให้ถูกตัวกับที่ Roblox ใช้ ให้ปิด Roblox ทุกหน้าต่างก่อน เปิด Multi-Instance แล้วค่อยเปิดเกม (Roblox อาจยังบล็อกได้)'],

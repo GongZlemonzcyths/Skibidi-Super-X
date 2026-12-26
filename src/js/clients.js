@@ -342,7 +342,7 @@
     var a = D.byId(id), c = a && C.ofAccount(id);
     if (!a || !c) return ACM.toast('That client is not running any more');
     var m = D.effectiveMap(a);
-    if (!a.secret.cookie) return ACM.toast(a.name + ' has no cookie saved, so it cannot be opened again');
+    if (!ACM.launch.usable(a)) return ACM.toast(a.name + ' has no password saved, so it cannot be opened again');
     if (!m.target || !D.validTarget(m.target)) return ACM.toast(a.name + ' has no map to open. Set one in Edit first');
     if (ACM.S.ui.run && !ACM.S.ui.run.done) return ACM.toast('A launch is already running. Wait for it or cancel it first');
     DLG.open('confirm', {

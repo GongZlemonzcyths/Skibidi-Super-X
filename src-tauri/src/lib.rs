@@ -179,10 +179,15 @@ async fn arrange_clients(pids: Vec<u32>, layout: String, custom_w: i32, custom_h
 
 /* ------------------------------------------------------------------ ล็อกอินด้วยหน้าเว็บ Roblox (วันที่ 4) */
 
-/// เปิดหน้าต่างล็อกอิน Roblox (ผู้ใช้พิมพ์รหัสเองในหน้าเว็บจริง)
+/// เปิดหน้าต่างล็อกอิน Roblox · ถ้าส่งชื่อ + รหัสผ่านที่เข้ารหัสไว้มา จะกรอกให้ (คืน true) ไม่งั้นผู้ใช้พิมพ์เอง
 #[tauri::command]
-async fn login_start(app: AppHandle) -> Result<(), String> {
-    login::start(&app)
+async fn login_start(app: AppHandle, username: Option<String>, password_blob: Option<String>) -> Result<bool, String> {
+    let account = match (username, password_blob) {
+        (Some(u), Some(b)) if !u.is_empty() && !b.is_empty() => secrets::unprotect_text(&b).ok().map(|p| (u, p)),
+        _ => None,
+    };
+    login::start(&app, account.as_ref().map(|(u, p)| (u.as_str(), p.as_str())))?;
+    Ok(account.is_some())
 }
 
 /// ถามผลล็อกอิน: waiting | closed | done (+ ชื่อผู้ใช้ + cookie ที่เข้ารหัสแล้ว)

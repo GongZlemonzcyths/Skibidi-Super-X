@@ -80,7 +80,7 @@
     if (f.tab === 'Name:Password') {
       h += U.field('text', 'Accounts, one per line', U.area('text', f.text, 6, { ph: 'username:password\nusername2:password2\nusername3   (no password yet)' })) +
         '<div class="sum" id="add-sum">' + summaryHtml(D.parseLines(f.text)) + '</div>' +
-        '<p class="note">Passwords are encrypted with Windows DPAPI before they are saved. Only add accounts you own.</p>';
+        '<p class="note">With a password: a Roblox window opens for each account and fills it in. You only do the captcha or 2-step code if Roblox asks. Passwords are encrypted with Windows DPAPI. Only add accounts you own.</p>';
     } else if (f.tab === 'Cookie') {
       h += '<div class="grid2">' + U.field('user', 'Username', U.text('user', f.user, { max: 20, ph: 'Account username' })) +
         U.field('cookie', 'Account cookie', U.text('cookie', f.cookie, { type: 'password', ph: 'Paste the .ROBLOSECURITY value' })) + '</div>' +
@@ -276,6 +276,7 @@
       if (r.ignoredTargets) msg += ' · ' + r.ignoredTargets + ' map link' + (r.ignoredTargets > 1 ? 's' : '') + ' ignored';
       ACM.S.ui.dlg = null;
       ACM.toast(msg);
+      ACM.login.queue(r.ids); // บัญชีที่มีรหัสผ่าน: เปิดหน้าล็อกอินแล้วกรอกให้ทีละบัญชี
     }).catch(function (e) { fail(d, ACM.errText(e)); });
   };
 

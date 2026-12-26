@@ -15,6 +15,8 @@
   function active() { var r = ACM.S.ui.run; return r && !r.done ? r : null; }
   L.active = active;
   function waiting(run) { return run.items.filter(function (i) { return i.state === 'wait'; }); }
+  // เปิดได้ = มีการเข้าสู่ระบบบันทึกไว้ หรือมีรหัสผ่านให้ล็อกอินให้
+  L.usable = function (a) { return !!(a && (a.secret.cookie || ACM.login.canAuto(a))); };
 
   /* ---------- แผน: บัญชีไหนเปิดได้ / ข้ามเพราะอะไร ---------- */
   // o = {mode: 'saved' | 'pick', target, targetName}
@@ -24,7 +26,7 @@
       var a = D.byId(id);
       if (!a) return null;
       var it = { id: a.id, name: a.name, target: '', mapName: '', skip: '' };
-      if (!a.secret.cookie) it.skip = 'No cookie saved';
+      if (!L.usable(a)) it.skip = 'No password saved';
       else if (D.status(a) === 'Launching') it.skip = 'Already launching';
       else if (D.status(a) === 'Running') it.skip = 'Already running';
       else {
@@ -108,10 +110,32 @@
   // เปิดบัญชีเดียว -> 'ok' | 'fail' | 'stopall' (ไม่ reject)
   function one(item) {
     var a = D.byId(item.id);
-    if (!a || !a.secret.cookie) {
+    if (!L.usable(a)) {
       item.state = 'error'; item.msg = 'The account was changed or removed';
       return Promise.resolve('fail');
     }
+    // ยังไม่เคยเข้าสู่ระบบ -> ล็อกอินก่อน
+    if (!a.secret.cookie) return signIn(item, a).then(function (ok) { return ok ? send(item, a, false) : 'fail'; });
+    return send(item, a, ACM.login.canAuto(a));
+  }
+
+  // เปิดหน้าล็อกอินที่กรอกรหัสให้ -> true เมื่อสำเร็จ
+  function signIn(item, a) {
+    item.msg = 'Sign in on the Roblox window that opened';
+    return ACM.login.signIn(a.id, 'launch').then(function (r) {
+      item.msg = '';
+      if (r.ok && !(ACM.S.ui.run && ACM.S.ui.run.stop)) return true;
+      var stopped = ACM.S.ui.run && ACM.S.ui.run.stop;
+      item.state = stopped ? 'cancelled' : 'error';
+      item.msg = stopped ? 'Cancelled' : r.message;
+      item.signInFailed = true; // ต้องให้คนทำ: Rejoin จะไม่เปิดหน้าล็อกอินซ้ำเอง
+      if (!stopped) ACM.log('Error', a.name, 'Sign-in failed: ' + r.message);
+      return false;
+    });
+  }
+
+  // retry = ถ้าการเข้าสู่ระบบหมดอายุ ล็อกอินใหม่แล้วลองอีกครั้งเดียว
+  function send(item, a, retry) {
     D.runtime[a.id] = { state: 'launching', until: Date.now() + L.LAUNCHING_MS, since: Date.now() };
     setTimeout(function () { ACM.render(); }, L.LAUNCHING_MS + 100);
     ACM.render();
@@ -131,9 +155,16 @@
     }, function (e) {
       delete D.runtime[a.id];
       var code = e && e.code, msg = ACM.errText(e);
-      if (code === 'cookie_invalid') msg += ' (or open Edit and use "Log in with Roblox")';
+      if (code === 'cookie_invalid') {
+        a.expired = true;
+        var run = ACM.S.ui.run;
+        if (retry && !(run && run.stop)) {
+          ACM.save();
+          return signIn(item, a).then(function (ok) { return ok ? send(item, a, false) : 'fail'; });
+        }
+        msg += ' (or open Edit and use "Log in with Roblox")';
+      }
       item.state = 'error'; item.msg = msg;
-      if (code === 'cookie_invalid') a.expired = true;
       if (code !== 'preview') ACM.log('Error', a.name, 'Launch failed: ' + msg);
       ACM.save();
       if (code === 'multi_blocked') { item.stopMsg = 'Stopped: close Roblox first'; return 'stopall'; }
@@ -148,6 +179,8 @@
     clearTimeout(run.timer);
     run.timer = null; run.countdown = 0;
     waiting(run).forEach(function (i) { i.state = 'cancelled'; i.msg = 'Cancelled'; });
+    var lg = ACM.login.state();
+    if (lg && lg.mode === 'launch') ACM.login.stop();
     // ถ้ามีบัญชีที่กำลังส่งคำขออยู่ ให้รอผลก่อนแล้ว next() จะปิดงานเอง
     if (!run.items.some(function (i) { return i.state === 'launching'; })) finish(); else ACM.render();
   };
@@ -192,7 +225,7 @@
     var checked = {};
     ids.forEach(function (id) {
       var a = D.byId(id);
-      checked[id] = !!(a && a.secret.cookie) && (o.checked ? !!o.checked[id] : true);
+      checked[id] = L.usable(a) && (o.checked ? !!o.checked[id] : true);
     });
     var delay = o.delay != null ? o.delay : D.cleanDelay(ACM.S.store.settings.launchDelay);
     DLG.open('launch', {
@@ -219,10 +252,10 @@
     plan.forEach(function (p) {
       var hint = hintOf(d, p), on = !!f.checked[p.id];
       var a = D.byId(p.id);
-      var cookieMissing = !a.secret.cookie;
+      var cannot = !L.usable(a);
       if (on) { if (hint) skipped++; else go++; }
       var sub = hint ? '<small class="warn">' + esc(hint) + '</small>' : (pick ? '' : '<small class="muted">' + esc(p.mapName || (p.target ? mapLabel(p) : '')) + '</small>');
-      rows += '<label class="lrow' + (cookieMissing ? ' off' : '') + '"><input type="checkbox" id="lchk-' + esc(p.id) + '"' + (on ? ' checked' : '') + (cookieMissing ? ' disabled' : '') + ' data-change="lchk" data-arg="' + esc(p.id) + '">' +
+      rows += '<label class="lrow' + (cannot ? ' off' : '') + '"><input type="checkbox" id="lchk-' + esc(p.id) + '"' + (on ? ' checked' : '') + (cannot ? ' disabled' : '') + ' data-change="lchk" data-arg="' + esc(p.id) + '">' +
         U.avatar(a) + '<span class="ell" style="flex:1;min-width:0"><b class="ell" style="display:block">' + esc(p.name) + '</b>' + sub + '</span></label>';
     });
 
@@ -261,7 +294,7 @@
   function setAll(v) {
     var d = dlg();
     if (!d || d.type !== 'launch') return;
-    d.ids.forEach(function (id) { var a = D.byId(id); d.form.checked[id] = v && !!(a && a.secret.cookie); });
+    d.ids.forEach(function (id) { var a = D.byId(id); d.form.checked[id] = v && L.usable(a); });
     ACM.render();
   }
   A.lAll = function () { setAll(true); };
@@ -318,7 +351,7 @@
     if (st === 'Running') return ACM.clients.focusAccount(a.id);
     if (st === 'Launching') return ACM.toast(a.name + ' is already launching');
     if (active()) return ACM.toast('A launch is already running. Wait for it or cancel it first');
-    if (!a.secret.cookie) return ACM.toast(a.name + ' has no cookie saved. Open Edit and paste one to launch this account');
+    if (!L.usable(a)) return ACM.toast(a.name + ' has no password saved. Open Edit and add it, or use "Log in with Roblox"');
     var m = D.effectiveMap(a);
     if (m.target && D.validTarget(m.target)) return L.start(L.plan([a.id], { mode: 'saved' }), 0);
     L.openDialog([a.id], { title: 'Launch ' + a.name, mode: 'pick', note: a.name + ' has no map yet. Pick one to open.' });
@@ -335,7 +368,7 @@
     if (!m) return;
     var all = D.list().slice().sort(function (x, y) { return x.name.toLowerCase().localeCompare(y.name.toLowerCase()); });
     if (!all.length) return ACM.toast('Add accounts first');
-    if (!all.some(function (a) { return a.secret.cookie; })) return ACM.toast('No account has a cookie saved yet. Open Edit on an account and paste one');
+    if (!all.some(L.usable)) return ACM.toast('No account has a password saved yet. Open Edit on an account and add it');
     if (active()) return ACM.toast('A launch is already running. Wait for it or cancel it first');
     var sel = ACM.S.ui.sel || {}, checked = {};
     all.forEach(function (a) { if (sel[a.id]) checked[a.id] = true; });

@@ -955,6 +955,26 @@
   rule(/^(.+) needs to log in again \(Edit, then Log in with Roblox\)$/, function (n) { return n + ' ต้องล็อกอินใหม่ (กดแก้ไข แล้วเลือก “ล็อกอินด้วย Roblox”)'; });
   rule(/^([\d,]+) accounts need to log in again$/, function (n) { return n + ' บัญชีต้องล็อกอินใหม่'; });
 
+  /* 0.3.2: ล็อกอินด้วยรหัสที่บันทึกไว้ */
+  add({
+    'With a password: a Roblox window opens for each account and fills it in. You only do the captcha or 2-step code if Roblox asks. Passwords are encrypted with Windows DPAPI. Only add accounts you own.':
+      'ถ้าใส่รหัสผ่าน: จะเปิดหน้าต่าง Roblox ทีละบัญชีและกรอกให้ คุณทำแค่ captcha หรือรหัส 2 ขั้นตอนถ้า Roblox ถาม รหัสผ่านเข้ารหัสด้วย Windows DPAPI เพิ่มเฉพาะบัญชีของคุณเอง',
+    'The saved username and password are filled in for you. If Roblox asks for a captcha or a 2-step code, do it in that window. It closes by itself when you are done.':
+      'โปรแกรมกรอกชื่อและรหัสผ่านที่บันทึกไว้ให้แล้ว ถ้า Roblox ถาม captcha หรือรหัส 2 ขั้นตอน ให้ทำในหน้าต่างนั้น หน้าต่างจะปิดเองเมื่อเสร็จ',
+    'Sign in on the Roblox window that just opened. The window closes by itself when you are done.': 'ล็อกอินในหน้าต่าง Roblox ที่เพิ่งเปิด หน้าต่างจะปิดเองเมื่อเสร็จ',
+    'Signing in': 'กำลังล็อกอิน', 'Skip this account': 'ข้ามบัญชีนี้', 'Stop': 'หยุด', 'Try again': 'ลองใหม่',
+    'The login was cancelled': 'ยกเลิกการล็อกอินแล้ว', 'Unlock the app first': 'ปลดล็อกโปรแกรมก่อน',
+    'Sign in on the Roblox window that opened': 'ล็อกอินในหน้าต่าง Roblox ที่เปิดขึ้นมา',
+    'The saved password is filled in for you': 'โปรแกรมกรอกรหัสผ่านที่บันทึกไว้ให้', 'It has to be this same account': 'ต้องเป็นบัญชีเดียวกัน',
+    'No account has a password saved yet. Open Edit on an account and add it': 'ยังไม่มีบัญชีไหนบันทึกรหัสผ่าน กดแก้ไขบัญชีแล้วใส่รหัสผ่าน'
+  });
+  rule(/^Account (\d+) of (\d+)$/, function (a, b) { return 'บัญชีที่ ' + a + ' จาก ' + b; });
+  rule(/^Signed in (\d+) of (\d+)$/, function (a, b) { return 'ล็อกอินแล้ว ' + a + ' จาก ' + b; });
+  rule(/^Skipped accounts sign in the first time you launch them$/, function () { return 'บัญชีที่ข้ามจะล็อกอินตอนเปิดเกมครั้งแรก'; });
+  rule(/^Signed in as (.+)\. The saved sign-in was updated$/, function (x) { return 'ล็อกอินเป็น ' + x + ' อัปเดตการเข้าสู่ระบบแล้ว'; });
+  rule(/^(.+) has no password saved\. Open Edit and add it, or use "Log in with Roblox"$/, function (x) { return x + ' ไม่ได้บันทึกรหัสผ่าน กดแก้ไขแล้วใส่รหัสผ่าน หรือใช้ "ล็อกอินด้วย Roblox"'; });
+  rule(/^(.+) has no password saved, so it cannot be opened again$/, function (x) { return x + ' ไม่ได้บันทึกรหัสผ่าน จึงเปิดซ้ำไม่ได้'; });
+
   /* กฎกว้างๆ ต้องอยู่ท้ายสุด เพื่อให้กฎเฉพาะทางข้างบนจับก่อน */
   uiRule(/^Edit (.+)$/, function (x) { return 'แก้ไข ' + x; });
   uiRule(/^Launch (.+)$/, function (x) { return 'เปิดเกม ' + x; });

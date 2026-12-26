@@ -78,6 +78,8 @@
   A.rejoinStop = function () {
     var s = sess();
     if (!s || !s.on) return;
+    var lg = ACM.login.state(); // หน้าล็อกอินที่ Rejoin เปิดไว้: ปิดด้วย ไม่งั้นล็อกอินเสร็จแล้วเกมจะเปิดทั้งที่สั่งหยุด
+    if (lg && lg.mode === 'launch' && s.ids.indexOf(lg.id) >= 0) A.runCancel();
     Object.keys(s.jobs).forEach(function (id) { clearTimeout(s.jobs[id].timer); clearTimeout(s.jobs[id].poll); });
     s.on = false; s.jobs = {};
     ACM.log('Rejoin', '', 'Rejoin stopped');
@@ -154,6 +156,7 @@
     var item = run && run.items && run.items[0];
     var why = (item && item.state === 'error' && item.msg) || (item && item.state === 'cancelled' && 'The launch was cancelled') || 'Roblox did not open a window';
     j.fails += 1;
+    if (item && item.signInFailed) return giveUp(id, why);
     if (a && a.expired) return giveUp(id, 'The cookie has expired. Open Edit and use "Log in with Roblox"');
     if (/too many requests|limiting requests/i.test(why)) return giveUp(id, 'Roblox is limiting requests. Try again later');
     var max = Math.max(1, Number(st().retries) || 1);
