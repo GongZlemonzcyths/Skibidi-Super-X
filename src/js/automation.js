@@ -154,7 +154,7 @@
     var ev = '';
     if (type === 'Error' && /^Launch failed/.test(text)) ev = 'launch_failed';
     else if (type === 'Rejoin' && text === 'Client dropped') ev = 'rejoin_dropped';
-    else if (type === 'Error' && /^Rejoin stopped/.test(text)) ev = 'rejoin_stopped';
+    else if (type === 'Error' && /^(Rejoin|Auto restart) stopped/.test(text)) ev = 'rejoin_stopped';
     else if (type === 'Error' && /^Automatic backup failed/.test(text)) ev = 'backup_failed';
     else if (/the saved sign-in has expired|^Cookie checked: expired/.test(text)) ev = 'login_expired';
     else if (/^Profile refresh finished/.test(text)) ev = 'refresh_done';

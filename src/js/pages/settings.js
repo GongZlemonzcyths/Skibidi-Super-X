@@ -53,7 +53,8 @@
       '<button type="button" class="btn sm" style="margin-top:10px" data-act="testWebhook">Send test message</button></div>' +
       U.row('Notify on drop', 'Send the webhook message when a client closes', U.sw('notify', 'Notify on drop')) +
       U.row('Wait before rejoin', 'Seconds to wait after a drop', U.stepper('rejoinDelay', 0, 120, 's', 'wait')) +
-      U.row('Retry attempts', 'Stop after this many failed rejoins', U.stepper('retries', 1, 10, '', 'retries')));
+      U.row('Retry attempts', 'Stop after this many failed rejoins', U.stepper('retries', 1, 10, '', 'retries')) +
+      ACM.watch.rows());
 
     var up = ACM.updater, info = S.info || {};
     var updates = panel('download', '#60a5fa', 'Updates',

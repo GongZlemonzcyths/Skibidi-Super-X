@@ -146,6 +146,9 @@
     }).then(function (r) {
       a.lastLaunch = Date.now();
       a.expired = false;
+      var ui = ACM.S.store.ui; // จำแมพที่เปิดล่าสุด ไว้เปิดกลับตอนรีสตาร์ทจอค้าง (watch.js)
+      ui.lastTarget = ui.lastTarget || {};
+      ui.lastTarget[a.id] = { target: item.target, name: item.mapName };
       item.state = 'ok';
       item.msg = (r && r.private ? 'Private server · ' : '') + mapLabel(item) + (r && r.warning ? ' · ' + r.warning : '');
       ACM.log('Launch', a.name, 'Launched ' + mapLabel(item) + (r && r.private ? ' (private server)' : '') + (r && r.warning ? ' · ' + r.warning : ''));

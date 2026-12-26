@@ -30,6 +30,8 @@ npm run dev
 - [ ] 5. หน้า Multi-Instance เห็น CPU/RAM · ลอง Arrange, Focus, Close
 
 **รองลงมา**
+- [ ] 5ข. เปิด Restart a frozen window (30 s) → เปิดเกม รอเกิน 90 วินาที → ทำจอให้ค้าง (พิมพ์ resmon ใน Start → แท็บ CPU → คลิกขวา RobloxPlayerBeta.exe → Suspend Process · ถ้า Roblox ไม่ยอมให้ Suspend ให้จดไว้แล้วข้าม) → ภายในราว 1 นาทีจอถูกปิดแล้วเปิดแมพเดิม
+- [ ] 5ค. เปิด RAM limit ต่ำกว่าที่จอใช้จริง → ผ่านราว 2–3 นาทีจอถูกเปิดใหม่ → ครบ 3 ครั้งแล้วหยุด (ทดสอบเสร็จตั้งเพดานกลับ)
 - [ ] 6. Rejoin: เริ่ม → ปิดหน้าต่างเกมเอง → เข้าใหม่เอง → กด Stop แล้วหยุดจริง
 - [ ] 7. Discord webhook: **Send test message** แล้วข้อความเข้า
 - [ ] 8. Backup now → ลบบัญชีทดสอบ → Restore → บัญชีกลับมาและเปิดเกมได้

@@ -975,6 +975,27 @@
   rule(/^(.+) has no password saved\. Open Edit and add it, or use "Log in with Roblox"$/, function (x) { return x + ' ไม่ได้บันทึกรหัสผ่าน กดแก้ไขแล้วใส่รหัสผ่าน หรือใช้ "ล็อกอินด้วย Roblox"'; });
   rule(/^(.+) has no password saved, so it cannot be opened again$/, function (x) { return x + ' ไม่ได้บันทึกรหัสผ่าน จึงเปิดซ้ำไม่ได้'; });
 
+  /* 0.4.0: เฝ้าจอค้าง / RAM เกิน */
+  add({
+    'Window watch': 'เฝ้าหน้าต่าง Roblox', 'Not responding': 'ไม่ตอบสนอง',
+    'Restart a frozen window': 'รีสตาร์ทจอที่ค้าง',
+    'When Windows reports a Roblox window as not responding, close it and open the same map again. An in-game “Disconnected” box does not count':
+      'เมื่อ Windows แจ้งว่าหน้าต่าง Roblox ไม่ตอบสนอง จะปิดแล้วเปิดเข้าแมพเดิม กล่อง “Disconnected” ในเกมไม่นับ',
+    'Frozen for': 'ค้างนาน', 'How long it must stay frozen first': 'ต้องค้างต่อเนื่องนานเท่านี้ก่อน',
+    'Restart a window that uses too much RAM': 'รีสตาร์ทจอที่ใช้ RAM เกิน',
+    'Close and open it again after it stays over the limit for a minute. At most 3 restarts per account in an hour': 'ปิดแล้วเปิดใหม่เมื่อเกินเพดานต่อเนื่อง 1 นาที ไม่เกิน 3 ครั้งต่อบัญชีในหนึ่งชั่วโมง',
+    'RAM limit per window': 'เพดาน RAM ต่อจอ', 'Compare with the RAM column of the client list. Set it well above what a normal window uses': 'เทียบกับคอลัมน์ RAM ในรายการหน้าต่าง ตั้งให้สูงกว่าที่จอปกติใช้พอสมควร',
+    'Restarting a frozen window': 'กำลังรีสตาร์ทจอที่ค้าง', 'Window restarted': 'รีสตาร์ทหน้าต่างแล้ว',
+    'A window is not responding but it is not linked to an account. Pick the account on the Multi-Instance page': 'มีจอค้าง แต่ยังไม่รู้ว่าเป็นบัญชีไหน เลือกบัญชีในหน้า Multi-Instance',
+    'A window is over the RAM limit but it is not linked to an account. Pick the account on the Multi-Instance page': 'มีจอใช้ RAM เกิน แต่ยังไม่รู้ว่าเป็นบัญชีไหน เลือกบัญชีในหน้า Multi-Instance',
+    'A window is not responding but the app cannot open it again (no password or map). It was left open': 'จอค้าง แต่โปรแกรมเปิดกลับไม่ได้ (ไม่มีรหัสผ่านหรือแมพ) จึงไม่ปิด',
+    'A window is over the RAM limit but the app cannot open it again (no password or map). It was left open': 'จอใช้ RAM เกิน แต่โปรแกรมเปิดกลับไม่ได้ (ไม่มีรหัสผ่านหรือแมพ) จึงไม่ปิด',
+    'The window was left open: Multi-Instance does not hold its lock, so it could not be opened again': 'ไม่ได้ปิดจอ: โหมดหลายหน้าต่างยังไม่ได้ยึดตัวล็อก ถ้าปิดจะเปิดกลับไม่ได้',
+    'Auto restart stopped: already restarted 3 times in an hour. The window was left open': 'หยุดรีสตาร์ทอัตโนมัติ: รีสตาร์ทครบ 3 ครั้งในหนึ่งชั่วโมงแล้ว จึงเปิดจอค้างไว้'
+  });
+  rule(/^Restarting a window over the RAM limit \((.+)\)$/, function (m) { return 'กำลังรีสตาร์ทจอที่ใช้ RAM เกิน (' + m + ')'; });
+  rule(/^Auto restart stopped: (.+)$/, function (w) { return 'หยุดรีสตาร์ทอัตโนมัติ: ' + w; });
+
   /* กฎกว้างๆ ต้องอยู่ท้ายสุด เพื่อให้กฎเฉพาะทางข้างบนจับก่อน */
   uiRule(/^Edit (.+)$/, function (x) { return 'แก้ไข ' + x; });
   uiRule(/^Launch (.+)$/, function (x) { return 'เปิดเกม ' + x; });

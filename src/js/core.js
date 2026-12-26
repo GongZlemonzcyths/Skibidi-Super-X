@@ -1,7 +1,7 @@
 /* แกนกลางของโปรแกรม: namespace, ค่าเริ่มต้น, เชื่อม Rust (Tauri), บันทึกข้อมูล, toast, บันทึก log */
 (function () {
   var ACM = (window.ACM = {
-    VERSION: '0.3.2',
+    VERSION: '0.4.0',
     pages: {},     // หน้าต่างๆ (js/pages/*.js)
     actions: {},   // data-act  (คลิก)
     changes: {},   // data-change (checkbox/select)
@@ -22,6 +22,7 @@
         saver: false, fps: false, prio: true,
         dev: false, arrange: 'Grid', arrangeW: 800, arrangeH: 450,
         multiInstance: false, keepLogin: true, launchDelay: 5, migrated: 0,
+        hangRestart: false, hangSecs: 30, ramRestart: false, ramLimitMb: 2000,
         robloxData: true, robloxPerMinute: 30, robloxUseLogin: false,
         secPwDays: 90, secBackupDays: 7, secMaskSecs: 10, secMaskBlur: true, secMaskNames: false, secNotify: true, secWebhook: false, secNotifiedAt: 0,
         slots: [],

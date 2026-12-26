@@ -7,6 +7,12 @@
 
   // ข้อความเป็นคู่ [อังกฤษ, ไทย] · kind: fix = แก้บัค, add = เพิ่มใหม่, note = สิ่งที่ต้องทำ
   N.LOG = [
+    { v: '0.4.0', date: '27/12/2569', items: [
+      ['add', 'Restart a frozen window (Multi-Instance page, off by default): when Windows says a Roblox window is not responding, the app closes it and opens the same map again.',
+        'รีสตาร์ทจอที่ค้าง (หน้า Multi-Instance ปิดไว้ก่อน): เมื่อ Windows แจ้งว่าจอ Roblox ไม่ตอบสนอง โปรแกรมจะปิดแล้วเปิดเข้าแมพเดิม'],
+      ['add', 'Restart a window that uses too much RAM (off by default): set a limit per window. A window that stays over it for a minute is restarted.',
+        'รีสตาร์ทจอที่ใช้ RAM เกิน (ปิดไว้ก่อน): ตั้งเพดานต่อจอได้ จอที่เกินต่อเนื่อง 1 นาทีจะถูกเปิดใหม่']
+    ] },
     { v: '0.3.2', date: '26/12/2569', items: [
       ['add', 'Name and password are enough: after Add, a Roblox window opens for each account with both filled in. You only do the captcha or 2-step code if Roblox asks.',
         'ใช้แค่ชื่อกับรหัสผ่าน: กด Add แล้วหน้าต่าง Roblox จะเปิดทีละบัญชีและกรอกให้ คุณทำแค่ captcha หรือรหัส 2 ขั้นตอนถ้า Roblox ถาม'],

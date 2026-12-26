@@ -628,6 +628,7 @@
       if (ACM.S.ui.sel) delete ACM.S.ui.sel[id];
       if (ACM.S.ui.revealed) delete ACM.S.ui.revealed[id];
       if (ACM.S.store.profiles) delete ACM.S.store.profiles[id];
+      if (ACM.S.store.ui.lastTarget) delete ACM.S.store.ui.lastTarget[id];
     });
     ACM.log('Account', n === 1 ? names[0] : '', n === 1 ? 'Deleted account' : 'Deleted ' + n + ' accounts');
     ACM.save();

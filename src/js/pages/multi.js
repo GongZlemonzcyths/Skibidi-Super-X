@@ -106,6 +106,8 @@
       h += '<div class="panel-foot"><span>' + nCl + ' running' + (launching.length ? ' · ' + launching.length + ' launching' : '') + '</span>' +
         '<span>' + (nCl ? 'Roblox total: ' + ACM.clients.fmtCpu(tot.rbCpu) + ' CPU · ' + ACM.clients.fmtMb(tot.rbRam) + ' RAM' : (ACM.isTauri ? 'Updates every few seconds' : '')) + '</span></div></div>';
 
+      h += '<div class="panel pad">' + U.panelTitle('activity', 'Window watch', '#fbbf24') + ACM.watch.rows() + '</div>';
+
       /* ---- ล่าง: Rejoin | แมพโปรด ---- */
       var rj = ACM.rejoin, on = rj.active(), tgt = rj.target();
       h += '<div class="cols-2">' +

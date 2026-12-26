@@ -20,6 +20,8 @@ pub struct ClientInfo {
     /// เปอร์เซ็นต์ของ CPU ทั้งเครื่อง (0-100) ครั้งแรกที่เจอจะเป็น None จนกว่าจะมีตัวอย่างที่สอง
     pub cpu: Option<f32>,
     pub has_window: bool,
+    /// Windows มองว่าหน้าต่างไม่ตอบสนอง (ไม่รับข้อความเกิน ~5 วินาที)
+    pub hung: bool,
 }
 
 /// ภาพรวมของเครื่อง (ไว้แสดงบน Dashboard)
@@ -263,7 +265,7 @@ mod imp {
         PROCESS_SET_QUOTA, PROCESS_TERMINATE, PROCESS_SYNCHRONIZE,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GetForegroundWindow, GetWindow, GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible, IsZoomed,
+        EnumWindows, GetForegroundWindow, GetWindow, GetWindowRect, GetWindowThreadProcessId, IsHungAppWindow, IsIconic, IsWindowVisible, IsZoomed,
         PostMessageW, SetForegroundWindow, SetWindowPos, ShowWindow, SystemParametersInfoW, GW_OWNER, SPI_GETWORKAREA,
         SWP_NOACTIVATE, SWP_NOZORDER, SW_RESTORE, WM_CLOSE,
     };
@@ -397,7 +399,7 @@ mod imp {
         let mut out = Vec::new();
         let mut alive = HashSet::new();
         for pid in pids {
-            let mut info = ClientInfo { pid, started_ms: 0, ram_mb: 0.0, cpu: None, has_window: main_window(&wins, pid).is_some() };
+            let mut info = ClientInfo { pid, started_ms: 0, ram_mb: 0.0, cpu: None, has_window: main_window(&wins, pid).is_some(), hung: wins.iter().any(|w| w.pid == pid && unsafe { IsHungAppWindow(w.hwnd) } != 0) };
             if let Some(h) = open(pid, PROCESS_QUERY_LIMITED_INFORMATION) {
                 let (mut c, mut x, mut k, mut u): (FILETIME, FILETIME, FILETIME, FILETIME) = unsafe { std::mem::zeroed() };
                 if unsafe { GetProcessTimes(h.0, &mut c, &mut x, &mut k, &mut u) } != 0 {
@@ -732,7 +734,7 @@ mod tests {
 
     #[test]
     fn client_info_serializes_camel() {
-        let c = ClientInfo { pid: 7, started_ms: 9, ram_mb: 1.5, cpu: None, has_window: true };
+        let c = ClientInfo { pid: 7, started_ms: 9, ram_mb: 1.5, cpu: None, has_window: true, hung: false };
         let v = serde_json::to_value(&c).unwrap();
         assert_eq!(v["startedMs"], 9);
         assert_eq!(v["ramMb"], 1.5);

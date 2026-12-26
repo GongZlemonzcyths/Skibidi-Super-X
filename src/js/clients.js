@@ -15,7 +15,7 @@
   C.SLACK = 800;        // เผื่อความคลาดเคลื่อนของนาฬิกา
 
   C.state = { list: [], system: null, ok: true, err: '', loaded: false, at: 0 };
-  var sig = '', timer = null, busy = false, listeners = { closed: [] };
+  var sig = '', timer = null, busy = false, listeners = { closed: [], sample: [] };
 
   C.on = function (ev, fn) { if (listeners[ev]) listeners[ev].push(fn); };
   function emit(ev, a) { (listeners[ev] || []).forEach(function (fn) { try { fn(a); } catch (e) { ACM.reportError('js', 'clients listener: ' + ACM.errText(e)); } }); }
@@ -134,8 +134,9 @@
     if (dirty) ACM.save();
 
     // 4) วาดใหม่เฉพาะเมื่อโครงสร้างเปลี่ยน ไม่งั้นอัปเดตตัวเลขตรงจุด
-    var next = list.map(function (c) { return key(c) + '=' + (claimed[key(c)] || '') + (c.hasWindow ? 'w' : 'n'); }).join('|') + '#' + (st.system ? 'S' : '-');
+    var next = list.map(function (c) { return key(c) + '=' + (claimed[key(c)] || '') + (c.hasWindow ? 'w' : 'n') + (c.hung ? 'h' : ''); }).join('|') + '#' + (st.system ? 'S' : '-');
     if (next !== sig) { sig = next; ACM.render(); } else C.patch();
+    emit('sample', list);
   };
   function pendSince(r) { return r.since || (r.until ? r.until - 90000 : 0); }
 
@@ -207,7 +208,8 @@
         (a ? '<button type="button" class="ibtn" title="Restart: close and open the map again" aria-label="Restart ' + esc(a.name) + '" data-act="askRestartClient" data-arg="' + esc(a.id) + '">' + ic('refresh', 16) + '</button>' +
           '<button type="button" class="ibtn" title="Wrong account? Unlink it" aria-label="Unlink ' + esc(a.name) + '" data-act="unlinkClient" data-arg="' + esc(k) + '">' + ic('user', 16) + '</button>' : '') +
         '<button type="button" class="ibtn red" title="Close this client" aria-label="Close ' + esc(a ? a.name : 'client ' + c.pid) + '" data-act="askCloseClient" data-arg="' + esc(k) + '">' + ic('close', 16) + '</button></div>';
-      h += '<tr>' + '<td>' + who + '</td><td>' + map + '</td><td>' + U.pill('Running') + (c.hasWindow ? '' : ' <small class="muted">starting…</small>') + '</td>' +
+      var status = c.hung ? '<span class="pill Expired"><i></i>Not responding</span>' : U.pill('Running') + (c.hasWindow ? '' : ' <small class="muted">starting…</small>');
+      h += '<tr>' + '<td>' + who + '</td><td>' + map + '</td><td>' + status + '</td>' +
         '<td>' + C.live('cpu:' + k) + '</td><td>' + C.live('ram:' + k) + '</td><td>' + C.live('up:' + k) + '</td><td>' + act + '</td></tr>';
     });
     D.launching().forEach(function (a) {

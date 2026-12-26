@@ -21,7 +21,7 @@
     out.push('App version: ' + ACM.VERSION + (ACM.isTauri ? '' : ' (browser preview)'));
     out.push('Accounts: ' + s.accounts.length + ' (' + s.accounts.filter(function (a) { return a.secret && a.secret.cookie; }).length + ' with a cookie, ' + s.accounts.filter(function (a) { return a.expired; }).length + ' marked expired)');
     out.push('Groups: ' + D.groups().length + ' · Favorite maps: ' + s.maps.length);
-    out.push('Settings: multiInstance=' + !!st.multiInstance + ' saver=' + !!st.saver + ' prio=' + !!st.prio + ' launchDelay=' + st.launchDelay + ' arrange=' + st.arrange);
+    out.push('Settings: multiInstance=' + !!st.multiInstance + ' saver=' + !!st.saver + ' prio=' + !!st.prio + ' hang=' + (st.hangRestart ? st.hangSecs + 's' : 'off') + ' ramLimit=' + (st.ramRestart ? st.ramLimitMb + 'MB' : 'off') + ' launchDelay=' + st.launchDelay + ' arrange=' + st.arrange);
     var cs = ACM.clients.state;
     out.push('Roblox clients seen: ' + cs.list.length + (cs.ok ? '' : ' (reading failed: ' + cs.err + ')'));
     out.push('');
