@@ -1,8 +1,8 @@
-# Skibidi Super X Account Manager v0.3
+# Skibidi Super X Account Manager v0.4
 
 สร้างโดย **Gongzaza** · https://github.com/GongZlemonzcyths/Skibidi-Super-X · ชื่อโฟลเดอร์โปรเจกต์คือ `ACMRv1`
 
-โปรแกรม Windows สำหรับจัดการบัญชี Roblox หลายบัญชี สร้างด้วย **Tauri 2 + Rust** หน้าจอเป็น HTML/CSS/JS ธรรมดา (ไม่ต้อง build ส่วนหน้าจอ)
+โปรแกรม Windows สำหรับจัดการบัญชี Roblox หลายบัญชี สร้างด้วย **Tauri 2 + Rust** หน้าจอเป็น HTML/CSS/JS 
 
 ## สิ่งที่ต้องติดตั้ง (ครั้งเดียว)
 1. **Node.js** (LTS) — https://nodejs.org
