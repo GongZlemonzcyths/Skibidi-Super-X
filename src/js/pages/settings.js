@@ -58,9 +58,6 @@
 
     var up = ACM.updater, info = S.info || {};
     var updates = panel('download', '#60a5fa', 'Updates',
-      '<div class="set-block"><label class="field"><b style="font-size:13px;font-weight:600">GitHub repository</b>' +
-      '<p class="muted" style="margin:3px 0 8px;font-size:12px">Where new versions are published, as owner/name. The repository must be public</p>' +
-      '<input class="input" id="in-updateRepo" type="text" placeholder="owner/name" value="' + esc(s.updateRepo) + '" data-input="updateRepo" autocomplete="off" spellcheck="false"></label></div>' +
       U.row('Update automatically', 'Check and download in the background. It installs only when you press Restart to update', U.sw('autoUpdate', 'Update automatically')) +
       U.row('Release channel', 'Beta also offers pre-releases', U.segSetting('channel', ['Stable', 'Beta'], 'Release channel')) +
       U.row('Current version', 'v' + (info.version || ACM.VERSION) + ' · ' + s.channel, up.button()) +
@@ -193,7 +190,6 @@
       '<div class="about-head"><div class="about-logo">' + ic('users', 28) + '</div><div><b data-i18n="off">Skibidi Super X Account Manager</b><span class="muted">v' + esc(ver) + ' · ' + esc(s.channel) + '</span></div></div>' +
       U.row('Made by', 'Gongzaza', '') +
       U.row('Built with', 'Tauri 2 and Rust, with plain HTML, CSS and JavaScript', '') +
-      (s.updateRepo ? U.row('Releases', 'github.com/' + s.updateRepo + '/releases', btn('copyRepo', 'Copy link', 'file')) : '') +
       U.row('What’s new', 'What this version added and fixed', btn('openNews', 'Show', 'info')) +
       U.row('App information', 'Version and view settings, to send with a problem report. No account data', btn('copyAbout', 'Copy', 'file')) +
       U.row('Diagnostics', 'Checks that everything the app needs works on this PC', btn('openDiag', 'Run checks', 'activity')));
@@ -343,7 +339,6 @@
 
   /* About */
   function copy(text, ok) { ACM.copyText(text).then(function () { ACM.toast(ok); }, function () { ACM.toast('Could not copy'); }); }
-  A.copyRepo = function () { copy('https://github.com/' + ACM.S.store.settings.updateRepo + '/releases', 'Link copied'); };
   A.copyAbout = function () {
     var s = ACM.S.store.settings, info = ACM.S.info || {};
     copy(['Skibidi Super X Account Manager v' + (info.version || ACM.VERSION) + ' (' + s.channel + ')',

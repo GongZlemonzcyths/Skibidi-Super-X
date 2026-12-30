@@ -1,7 +1,7 @@
 /* แกนกลางของโปรแกรม: namespace, ค่าเริ่มต้น, เชื่อม Rust (Tauri), บันทึกข้อมูล, toast, บันทึก log */
 (function () {
   var ACM = (window.ACM = {
-    VERSION: '0.4.0',
+    VERSION: '0.4.1',
     pages: {},     // หน้าต่างๆ (js/pages/*.js)
     actions: {},   // data-act  (คลิก)
     changes: {},   // data-change (checkbox/select)
@@ -18,7 +18,7 @@
         lock: false, lockAfter: '15 min',
         autoBackup: true, encBackup: false, interval: '6 h', backupKeep: 10, lastBackupAt: 0, lastBackupSig: '', lastBackupName: '',
         webhookUrl: '', notify: true, autoRejoin: true, rejoinDelay: 10, retries: 3,
-        autoUpdate: true, channel: 'Stable', updateRepo: 'GongZlemonzcyths/Skibidi-Super-X',
+        autoUpdate: true, channel: 'Stable',
         saver: false, fps: false, prio: true,
         dev: false, arrange: 'Grid', arrangeW: 800, arrangeH: 450,
         multiInstance: false, keepLogin: true, launchDelay: 5, migrated: 0,
@@ -209,13 +209,14 @@
   };
 
   /* ---------- state + บันทึกข้อมูล ---------- */
+  ACM.UPDATE_REPO = 'GongZlemonzcyths/Skibidi-Super-X'; // ที่มาของอัปเดต ไม่แสดงในหน้าจอ
   ACM.init = function (loaded, info, noSave) {
     var d = ACM.defaults();
     var store = loaded && typeof loaded === 'object' && !Array.isArray(loaded) ? loaded : {};
     store.settings = fill(store.settings, d.settings);
     // วันที่ 7: ค่า tray/startup เดิมเป็นแค่ค่าที่บันทึกไว้ (ยังไม่ทำงานจริง) เริ่มใหม่เป็น "ปิด" ให้ผู้ใช้เลือกเอง ไม่เปิดเองโดยไม่ถาม
     if (!(store.settings.migrated >= 7)) { store.settings.tray = false; store.settings.startup = false; store.settings.migrated = 7; }
-    if (!store.settings.updateRepo) store.settings.updateRepo = d.settings.updateRepo;   // ช่องว่าง = ใช้ repo ของโปรแกรม
+    delete store.settings.updateRepo;   // รุ่นเก่าเก็บที่อยู่อัปเดตไว้ในค่าตั้ง: ตอนนี้ตายตัวในโปรแกรม (ACM.UPDATE_REPO)
     store.ui = fill(store.ui, d.ui);
     ['accounts', 'groups', 'maps', 'logs'].forEach(function (k) { if (!Array.isArray(store[k])) store[k] = []; });
     // วันที่ 9: ข้อมูลโปรไฟล์ที่ดึงจาก Roblox (แยกจากตัวบัญชี) คีย์ = id บัญชี

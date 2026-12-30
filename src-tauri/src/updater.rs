@@ -150,7 +150,7 @@ fn http_json(url: &str) -> Result<serde_json::Value, UpdateError> {
             let _ = resp.into_reader().take(4 * 1024 * 1024).read_to_end(&mut buf);
             serde_json::from_slice(&buf).map_err(|_| err("bad_response", "GitHub sent a reply the app could not read"))
         }
-        Err(ureq::Error::Status(404, _)) => Err(err("not_found", "No release found. Check the repository name, and that it is public and has a published release")),
+        Err(ureq::Error::Status(404, _)) => Err(err("not_found", "No release found yet. Try again later")),
         Err(ureq::Error::Status(403 | 429, _)) => Err(err("rate_limited", "GitHub is limiting requests from this network. Try again in a few minutes")),
         Err(ureq::Error::Status(c, _)) => Err(err("github_error", format!("GitHub answered with HTTP {c}"))),
         Err(_) => Err(err("network", "Could not reach GitHub. Check the internet connection")),
@@ -186,7 +186,7 @@ pub fn check_with(base: &str, repo: &str, beta: bool, current: &str, resolve_sha
     let v = if beta { http_json(&format!("{base}/repos/{repo}/releases?per_page=20"))? } else { serde_json::Value::Array(vec![http_json(&format!("{base}/repos/{repo}/releases/latest"))?]) };
     let list = v.as_array().cloned().unwrap_or_default();
     let Some((latest, rel)) = pick_release(&list, beta) else {
-        return Err(err("not_found", "No release found. Publish a release on GitHub first"));
+        return Err(err("not_found", "No release found yet. Try again later"));
     };
     let mut info = UpdateInfo {
         available: false,

@@ -11,7 +11,6 @@
   function st() { return ACM.S.store.settings; }
   function s() { var u = ACM.S.ui; return u.upd || (u.upd = { state: 'idle', info: null, err: '', done: 0, total: 0, at: 0 }); }
   U.state = s;
-  U.repoOk = function () { return /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}\/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$/.test(String(st().updateRepo || '').trim()); };
   U.busy = function () { var x = s().state; return x === 'checking' || x === 'downloading'; };
 
   function fail(e) {
@@ -25,9 +24,8 @@
   U.check = function (quiet) {
     var u = s();
     if (U.busy() || u.state === 'ready') return Promise.resolve();
-    if (!U.repoOk()) { u.state = 'error'; u.err = 'Enter your GitHub repository as owner/name first'; ACM.render(); return Promise.resolve(); }
     u.state = 'checking'; u.err = ''; ACM.render();
-    return ACM.api.checkUpdate(String(st().updateRepo).trim(), st().channel === 'Beta').then(function (info) {
+    return ACM.api.checkUpdate(ACM.UPDATE_REPO, st().channel === 'Beta').then(function (info) {
       u.at = Date.now();
       u.info = info;
       if (!info.available) { u.state = 'none'; ACM.render(); return; }
@@ -64,7 +62,7 @@
   U.start = function () {
     if (!ACM.isTauri) return;
     clearTimeout(timer);
-    var tick = function () { if (st().autoUpdate && U.repoOk()) U.check(true); timer = setTimeout(tick, U.EVERY); };
+    var tick = function () { if (st().autoUpdate) U.check(true); timer = setTimeout(tick, U.EVERY); };
     timer = setTimeout(tick, U.FIRST);
   };
 
@@ -72,7 +70,7 @@
   U.statusText = function () {
     var u = s(), i = u.info;
     switch (u.state) {
-      case 'checking': return 'Checking GitHub…';
+      case 'checking': return 'Checking…';
       case 'none': return 'You are up to date' + (u.at ? ' · checked ' + ACM.data.clock(u.at) : '');
       case 'available': return 'Version ' + i.latest + ' is available' + (i.prerelease ? ' (beta)' : '');
       case 'downloading': return 'Downloading version ' + i.latest + '… ';
@@ -125,5 +123,4 @@
       setTimeout(function () { ACM.api.quitApp(); }, 800);
     }, function (e) { d.busy = false; ACM.dialogs.fail(d, ACM.errText(e)); });
   };
-  ACM.inputs.updateRepo = function (v) { st().updateRepo = v.trim(); ACM.save(); var u = s(); if (u.state === 'error') { u.state = 'idle'; u.err = ''; } };
 })();

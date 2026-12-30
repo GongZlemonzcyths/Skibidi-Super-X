@@ -159,7 +159,7 @@
     'Rejoin and webhook': 'Rejoin และ Webhook', 'Discord webhook URL': 'URL ของ Discord webhook', 'Get a message when a client drops or a rejoin fails': 'รับข้อความเมื่อหน้าต่างหลุดหรือเข้าซ้ำไม่สำเร็จ', 'Send test message': 'ส่งข้อความทดสอบ',
     'Notify on drop': 'แจ้งเตือนเมื่อหลุด', 'Send the webhook message when a client closes': 'ส่งข้อความ Webhook เมื่อหน้าต่างปิด', 'Wait before rejoin': 'รอก่อนเข้าซ้ำ', 'Seconds to wait after a drop': 'จำนวนวินาทีที่รอหลังหลุด', 'wait': 'รอ',
     'Decrease wait': 'ลดเวลารอ', 'Increase wait': 'เพิ่มเวลารอ', 'Retry attempts': 'จำนวนครั้งที่ลองใหม่', 'Stop after this many failed rejoins': 'หยุดเมื่อเข้าซ้ำล้มเหลวครบจำนวนนี้', 'retries': 'ครั้ง', 'Decrease retries': 'ลดจำนวนครั้ง', 'Increase retries': 'เพิ่มจำนวนครั้ง',
-    'Updates': 'อัปเดต', 'GitHub repository': 'GitHub repository', 'Where new versions are published, as owner/name. The repository must be public': 'ที่ที่ปล่อยเวอร์ชันใหม่ ในรูป owner/name repository ต้องเป็น public',
+    'Updates': 'อัปเดต',
     'Update automatically': 'อัปเดตอัตโนมัติ', 'Check and download in the background. It installs only when you press Restart to update': 'ตรวจและดาวน์โหลดเบื้องหลัง จะติดตั้งเมื่อคุณกด "รีสตาร์ทเพื่ออัปเดต" เท่านั้น',
     'Release channel': 'ช่องการปล่อยเวอร์ชัน', 'Beta also offers pre-releases': 'เบต้าจะเห็นเวอร์ชันก่อนปล่อยจริงด้วย', 'Current version': 'เวอร์ชันปัจจุบัน', 'Check for updates': 'ตรวจหาอัปเดต',
     'Performance': 'ประสิทธิภาพ', 'Gives back memory from clients you are not looking at (at most once a minute each)': 'คืนหน่วยความจำจากหน้าต่างที่คุณไม่ได้ดูอยู่ (ไม่เกินนาทีละครั้งต่อหน้าต่าง)',
@@ -197,7 +197,7 @@
   add({
     'Copy report': 'คัดลอกรายงาน', 'Save report': 'บันทึกรายงาน', 'Clear error log': 'ล้างบันทึกข้อผิดพลาด', 'RECENT ERRORS': 'ข้อผิดพลาดล่าสุด', 'Roblox API': 'Roblox API', 'Encryption (Windows DPAPI)': 'การเข้ารหัส (Windows DPAPI)', 'Encrypt and decrypt works': 'เข้ารหัสและถอดรหัสได้ปกติ',
     'The report has no passwords, cookies or usernames. It is safe to send. The full error log is saved in the data folder as': 'รายงานไม่มีรหัสผ่าน Cookie หรือชื่อผู้ใช้ จึงส่งได้อย่างปลอดภัย บันทึกข้อผิดพลาดฉบับเต็มอยู่ในโฟลเดอร์ข้อมูลชื่อ',
-    'Roblox launch link (roblox-player:)': 'ลิงก์เปิด Roblox (roblox-player:)', 'App': 'โปรแกรม', 'owner/name': 'owner/name', 'Stable · v0.3.0': 'เสถียร · v0.3.0'
+    'Roblox launch link (roblox-player:)': 'ลิงก์เปิด Roblox (roblox-player:)', 'App': 'โปรแกรม', 'Stable · v0.3.0': 'เสถียร · v0.3.0'
   });
   // ข้อความชื่อ/เวอร์ชันและตัวเลขที่ไม่ต้องแปล ไม่ต้องใส่ในพจนานุกรม
 
@@ -360,7 +360,7 @@
     'This works in the desktop app only': 'ใช้ได้เฉพาะในโปรแกรมเดสก์ท็อป', 'Test message sent. Check your Discord channel': 'ส่งข้อความทดสอบแล้ว ตรวจดูที่ช่อง Discord', 'Paste a webhook URL in Settings first': 'วาง URL webhook ในตั้งค่าก่อน', 'Paste a webhook URL first': 'วาง URL webhook ก่อน',
     'Add accounts first': 'เพิ่มบัญชีก่อน', 'Select at least one account first': 'เลือกอย่างน้อยหนึ่งบัญชีก่อน', 'Choose at least one account': 'เลือกอย่างน้อยหนึ่งบัญชี', 'Nothing to launch.': 'ไม่มีอะไรให้เปิด', 'Launch cancelled': 'ยกเลิกการเปิดแล้ว',
     'A launch is already running. Wait for it or cancel it first': 'กำลังเปิดอยู่ รอให้เสร็จหรือยกเลิกก่อน', 'Launch finished': 'เปิดเสร็จแล้ว', 'Already launching': 'กำลังเปิดอยู่แล้ว', 'Already running': 'ทำงานอยู่แล้ว', 'Roblox is limiting requests. Try again later': 'Roblox จำกัดจำนวนคำขอ ลองใหม่ภายหลัง',
-    'You are up to date': 'คุณใช้เวอร์ชันล่าสุดแล้ว', 'Checking…': 'กำลังตรวจ…', 'Checking GitHub…': 'กำลังตรวจจาก GitHub…', 'Enter your GitHub repository as owner/name first': 'ใส่ GitHub repository ในรูป owner/name ก่อน', 'Install and restart': 'ติดตั้งและรีสตาร์ท',
+    'You are up to date': 'คุณใช้เวอร์ชันล่าสุดแล้ว', 'Checking…': 'กำลังตรวจ…', 'Install and restart': 'ติดตั้งและรีสตาร์ท',
     'Windows may show a SmartScreen warning because the installer is not code-signed.': 'Windows อาจแสดงคำเตือน SmartScreen เพราะตัวติดตั้งไม่ได้ลงลายเซ็นดิจิทัล', 'The app will close, install the update and open again. Your accounts and settings are kept.': 'โปรแกรมจะปิด ติดตั้งอัปเดต และเปิดใหม่ บัญชีและการตั้งค่าของคุณยังอยู่',
     'Choose a file first': 'เลือกไฟล์ก่อน', 'Nothing to add yet': 'ยังไม่มีอะไรให้เพิ่ม', 'Could not read this file': 'อ่านไฟล์นี้ไม่ได้', 'File is larger than 5 MB': 'ไฟล์ใหญ่กว่า 5 MB', 'No accounts found in this file': 'ไม่พบบัญชีในไฟล์นี้', 'This file is not valid JSON': 'ไฟล์นี้ไม่ใช่ JSON ที่ถูกต้อง',
     'Give the group a name': 'ตั้งชื่อกลุ่ม', 'Give the map a name': 'ตั้งชื่อแมพ', 'Enter a Place ID or a Roblox link': 'ใส่ Place ID หรือลิงก์ Roblox', 'Map link is not valid': 'ลิงก์แมพไม่ถูกต้อง',
@@ -919,7 +919,7 @@
     'Settings are back to default': 'คืนค่าเริ่มต้นแล้ว', 'Settings imported': 'นำเข้าการตั้งค่าแล้ว', 'Settings exported': 'ส่งออกการตั้งค่าแล้ว',
     'Keep fewer log entries?': 'ลดจำนวนบันทึกที่เก็บ?', 'Oldest entries to delete:': 'รายการเก่าที่สุดที่จะถูกลบ:', 'Oldest entries to delete': 'รายการเก่าที่สุดที่จะถูกลบ', 'This cannot be undone.': 'ย้อนกลับไม่ได้', 'Delete old entries': 'ลบรายการเก่า',
     'Made by': 'ผู้สร้าง', 'Built with': 'สร้างด้วย', 'Tauri 2 and Rust, with plain HTML, CSS and JavaScript': 'Tauri 2 และ Rust หน้าจอเป็น HTML, CSS และ JavaScript ธรรมดา',
-    'Releases': 'หน้าดาวน์โหลดรุ่นใหม่', 'App information': 'ข้อมูลโปรแกรม', 'Version and view settings, to send with a problem report. No account data': 'เวอร์ชันและค่าการแสดงผล ไว้ส่งพร้อมแจ้งปัญหา ไม่มีข้อมูลบัญชี',
+    'App information': 'ข้อมูลโปรแกรม', 'Version and view settings, to send with a problem report. No account data': 'เวอร์ชันและค่าการแสดงผล ไว้ส่งพร้อมแจ้งปัญหา ไม่มีข้อมูลบัญชี',
     'Checks that everything the app needs works on this PC': 'ตรวจว่าสิ่งที่โปรแกรมต้องใช้ทำงานได้บนเครื่องนี้',
     'Safety and privacy': 'ความปลอดภัยและความเป็นส่วนตัว', 'Open source libraries': 'ไลบรารีโอเพนซอร์สที่ใช้',
     'Use it for your own accounts only.': 'ใช้กับบัญชีของคุณเองเท่านั้น',
@@ -928,7 +928,7 @@
     'The PIN lock keeps people out of the window. It does not encrypt the data.': 'การล็อกด้วย PIN กันคนอื่นใช้หน้าต่างโปรแกรม ไม่ได้เข้ารหัสข้อมูล',
     'No statistics or usage data are collected.': 'ไม่มีการเก็บสถิติหรือข้อมูลการใช้งาน',
     'This is an independent tool. It is not affiliated with, endorsed or sponsored by Roblox Corporation. Roblox is a trademark of Roblox Corporation.': 'โปรแกรมนี้พัฒนาโดยอิสระ ไม่เกี่ยวข้องกับ Roblox Corporation และไม่ได้รับการรับรองหรือสนับสนุนจากบริษัท Roblox เป็นเครื่องหมายการค้าของ Roblox Corporation',
-    'Copy link': 'คัดลอกลิงก์', 'Link copied': 'คัดลอกลิงก์แล้ว', 'App information copied': 'คัดลอกข้อมูลโปรแกรมแล้ว', 'Could not copy': 'คัดลอกไม่ได้', 'Update available': 'มีอัปเดตใหม่'
+    'Copy link': 'คัดลอกลิงก์', 'App information copied': 'คัดลอกข้อมูลโปรแกรมแล้ว', 'Could not copy': 'คัดลอกไม่ได้', 'Update available': 'มีอัปเดตใหม่'
   });
   rule(/^The latest ([\d,]+) entries are kept$/, function (n) { return 'เก็บไว้ ' + n + ' รายการล่าสุด'; });
   rule(/^Settings saved to (.+)$/, function (p) { return 'บันทึกการตั้งค่าไว้ที่ ' + p; });

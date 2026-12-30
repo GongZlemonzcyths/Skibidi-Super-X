@@ -75,7 +75,9 @@
     if (S.noSave || seen === ACM.VERSION) return;
     var used = S.store.accounts.length > 0 || S.store.logs.length > 0;   // เคยใช้งานมาก่อน = อัปเดต ไม่ใช่ติดตั้งใหม่
     var from = seen || (used ? FIRST : '');
-    if (!from || !N.newer(ACM.VERSION, from)) { ui.seenVersion = ACM.VERSION; ACM.save(); return; }
+    // รุ่นที่ไม่มีรายการใหม่ในหน้านี้ = ไม่ต้องเด้ง (ไม่งั้นจะโชว์รายการของรุ่นก่อนซ้ำ)
+    var fresh = from && N.newer(ACM.VERSION, from) && N.LOG.some(function (b) { return N.newer(b.v, from); });
+    if (!fresh) { ui.seenVersion = ACM.VERSION; ACM.save(); return; }
     N.pending = from;
     N.show();
   };
